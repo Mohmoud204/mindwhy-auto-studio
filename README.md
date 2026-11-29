@@ -28,7 +28,7 @@ The app generates per-scene image-to-video prompts for **both** models: `wan-pro
 
 ## LLM engine (free, no key required)
 
-- **Default: Pollinations keyless text** — `POST https://text.pollinations.ai/openai`, model `openai-fast`, OpenAI-compatible. Verified working from this VM (1.3s) and from a browser (1997 ms). Anonymous tier: one request at a time per IP with gaps — the app queues LLM calls sequentially with a ~3s delay and shows "waiting" honestly.
+- **Default: Pollinations keyless text** — `POST https://text.pollinations.ai/openai`, model `openai-fast`, OpenAI-compatible. Verified working from this VM (1.3s) and from a browser (1997 ms). Anonymous tier: one request at a time per IP with gaps — the app queues LLM calls sequentially and enforces the anonymous tier's 45s gap between replies (with a visible countdown and automatic retry on HTTP 402 FREE_LIMIT) and shows "waiting" honestly.
 - **Presets in Settings:** Pollinations keyless (default), **Gemini free key** (`https://generativelanguage.googleapis.com/v1beta/openai`, `gemini-2.5-flash` / `gemini-2.0-flash`), **OpenRouter free** (`openrouter/free`), plus custom base URL + model + key (free OpenAI-compatible providers only). Keys live in `localStorage` only and are sent nowhere except the chosen provider.
 - Long outputs: `max_tokens` 6000. If a JSON reply fails to parse, the app retries once with "reply with JSON only", then shows the raw text and the parse error honestly — never silently faking a result.
 - All fetches have timeouts (AbortController: 90s text, 120s images) and show the exact error in Arabic.

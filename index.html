@@ -508,7 +508,7 @@ footer{padding:18px 22px 30px; text-align:center; color:var(--muted2); font-size
         <button class="btn ghost" id="btnTestConn" data-i18n="testConn">🔌 اختبار الاتصال</button>
       </div>
       <div class="status-line" id="connStatus"></div>
-      <div class="infobox" data-i18n="anonNote">💡 الطبقة المجانية المجهولة في Pollinations: طلب واحد في كل مرة لكل IP مع فاصل ~3 ثواني بين الطلبات — التطبيق ينتظر تلقائياً بين الطلبات ويعرض حالة "بانتظار". Gemini مجاني بمفتاح من AI Studio (بدون بطاقة): gemini-2.5-flash / gemini-2.0-flash. OpenRouter المجاني: 20 طلب/دقيقة و50 طلب/يوم على حساب جديد — الموديل الافتراضي openrouter/free.</div>
+      <div class="infobox" data-i18n="anonNote">💡 الطبقة المجانية المجهولة في Pollinations: طلب واحد في كل مرة لكل IP مع فاصل 45 ثانية بين الردود — التطبيق ينتظر تلقائياً بين الطلبات ويعرض عدّاد الانتظار. Gemini مجاني بمفتاح من AI Studio (بدون بطاقة): gemini-2.5-flash / gemini-2.0-flash. OpenRouter المجاني: 20 طلب/دقيقة و50 طلب/يوم على حساب جديد — الموديل الافتراضي openrouter/free.</div>
     </section>
 
     <div class="logbox" id="logBox" style="display:none"></div>
@@ -671,7 +671,7 @@ ar:{
   settingsDesc:"المفتاح يُحفظ في متصفحك فقط (localStorage) ولا يُرسل لأي خادم خاص بنا — لأنه لا يوجد خادم أصلاً. بدون مفتاح، الافتراضي هو Pollinations المجاني بدون تسجيل.",
   presetLabel:"مزود مجاني — دوس لواحد:",
   saveSettings:"💾 حفظ الإعدادات", testConn:"🔌 اختبار الاتصال",
-  anonNote:"💡 الطبقة المجانية المجهولة في Pollinations: طلب واحد في كل مرة لكل IP مع فاصل ~3 ثواني بين الطلبات — التطبيق ينتظر تلقائياً بين الطلبات ويعرض حالة \"بانتظار\". Gemini مجاني بمفتاح من AI Studio (بدون بطاقة): gemini-2.5-flash / gemini-2.0-flash. OpenRouter المجاني: 20 طلب/دقيقة و50 طلب/يوم على حساب جديد — الموديل الافتراضي openrouter/free.",
+  anonNote:"💡 الطبقة المجانية المجهولة في Pollinations: طلب واحد في كل مرة لكل IP مع فاصل 45 ثانية بين الردود — التطبيق ينتظر تلقائياً بين الطلبات ويعرض عدّاد الانتظار. Gemini مجاني بمفتاح من AI Studio (بدون بطاقة): gemini-2.5-flash / gemini-2.0-flash. OpenRouter المجاني: 20 طلب/دقيقة و50 طلب/يوم على حساب جديد — الموديل الافتراضي openrouter/free.",
   freeOnlyNote:"🆓 نماذج مجانية فقط — لا يوجد أي موديل مدفوع في هذا التطبيق. عند انتهاء حصة نموذج مجاني، ينتقل التطبيق تلقائياً لنموذج مجاني آخر، وإن وصلت كلها لحدها يقول لك: انتظر بضع دقائق وحاول مجدداً — لا تدفع أبداً.",
   customNote:"الحقول المخصصة لمزود مجاني متوافق مع OpenAI فقط — لا تدخل أي موديل مدفوع.",
   footNote:"تطبيق ثابت بلا خادم. مفاتيحك في متصفحك فقط. لا يوجد رفع فيديو أو صوت داخل التطبيق — الملفات الجاهزة هي الجسر للاستوديو الحقيقي."
@@ -741,7 +741,7 @@ en:{
   settingsDesc:"Your key is stored in your browser only (localStorage) and sent nowhere except the provider you choose — there is no server of ours at all. Without a key, the default is free keyless Pollinations.",
   presetLabel:"Free provider — tap one:",
   saveSettings:"💾 Save settings", testConn:"🔌 Test connection",
-  anonNote:"💡 Pollinations free anonymous tier: one request at a time per IP with ~3s gaps — the app waits automatically between requests and shows a \"waiting\" status. Gemini is free with a key from AI Studio (no card): gemini-2.5-flash / gemini-2.0-flash. OpenRouter free: 20 req/min and 50 req/day on a new account — default model openrouter/free.",
+  anonNote:"💡 Pollinations free anonymous tier: one request at a time per IP with a 45s gap between replies — the app waits automatically between requests and shows a countdown. Gemini is free with a key from AI Studio (no card): gemini-2.5-flash / gemini-2.0-flash. OpenRouter free: 20 req/min and 50 req/day on a new account — default model openrouter/free.",
   freeOnlyNote:"🆓 Free models only — there is no paid model in this app. When a free model hits its limit, the app switches automatically to another free model; if all of them are limited it tells you: wait a few minutes and try again — never pay.",
   customNote:"The custom fields are for a free OpenAI-compatible provider only — do not enter any paid model.",
   footNote:"Static app, no server. Your keys stay in your browser. No video or voice upload inside the app — the ready files are the bridge to the real studio."
@@ -859,7 +859,12 @@ function rateLimitError(){
   return e;
 }
 function isRateLimitSignal(status, text){
-  return status === 429 || /rate.?limit|quota|too many requests|budget reached|overloaded/i.test(text || "");
+  return status === 429 || status === 402 || /rate.?limit|quota|too many requests|budget reached|overloaded|free.?limit|retry after/i.test(text || "");
+}
+function parseRetryAfterSeconds(text){
+  const m = String(text || "").match(/retry after\s*(\d+)\s*s/i);
+  if(m) return Math.min(Math.max(parseInt(m[1], 10) || 45, 5), 120);
+  return 45;
 }
 
 async function callLLMOnce(baseUrl, model, key, messages, opts){
@@ -879,7 +884,7 @@ async function callLLMOnce(baseUrl, model, key, messages, opts){
   if(!res.ok){
     const txt = await res.text().catch(()=> "");
     const err = new Error((lang==="ar"?"النموذج رفض الطلب (HTTP ":"Model rejected the request (HTTP ") + res.status + "): " + txt.slice(0,300));
-    if(isRateLimitSignal(res.status, txt)) err.isRateLimit = true;
+    if(isRateLimitSignal(res.status, txt)){ err.isRateLimit = true; err.retryAfter = parseRetryAfterSeconds(txt); }
     throw err;
   }
   const data = await res.json();
@@ -888,25 +893,60 @@ async function callLLMOnce(baseUrl, model, key, messages, opts){
   return content;
 }
 
+/* Last successful (or rate-limited) call to the anonymous free tier, used to
+   enforce its "one reply every 45 seconds per IP" rule. */
+let lastFreeCallAt = 0;
+function isAnonPollinations(base, key){ return !key && String(base || "").indexOf("pollinations.ai") !== -1; }
+async function waitSeconds(sec, prefix){
+  const box = $("logBox"); box.style.display = "block";
+  const line = document.createElement("div"); line.className = "t-run"; box.appendChild(line);
+  for(let s = sec; s > 0; s--){
+    line.textContent = new Date().toLocaleTimeString() + " — " + prefix + " " + s + (lang==="ar" ? " ثانية…" : "s…");
+    box.scrollTop = box.scrollHeight;
+    await sleep(1000);
+  }
+  line.textContent = new Date().toLocaleTimeString() + " — " + (lang==="ar" ? "انتهى الانتظار — إعادة المحاولة الآن…" : "wait over — retrying now…");
+}
+
 /* Public entry point: tries the chosen FREE provider first, then falls back
-   to another FREE provider on rate/quota limits. Never a paid model. */
+   to another FREE provider on rate/quota limits. Never a paid model.
+   On a free-tier limit (HTTP 402 FREE_LIMIT / 429) it waits the delay the
+   provider itself asked for ("Retry after Ns") and retries the SAME free
+   provider automatically (up to 2 auto-retries) before falling back. */
 async function callLLM(messages, opts){
   const attempts = [{base: settings.base, model: settings.model, key: settings.key, label: providerLabel()}]
     .concat(FREE_FALLBACKS[settings.preset] || FREE_FALLBACKS.custom);
   let lastErr = null;
   for(let i=0;i<attempts.length;i++){
-    try{
-      return await callLLMOnce(attempts[i].base, attempts[i].model, attempts[i].key, messages, opts);
-    }catch(e){
-      lastErr = e;
-      if(e.isRateLimit && i < attempts.length-1){
-        log((lang==="ar"?"⚠️ وصل «":"⚠️ Rate limit on “")+attempts[i].label+(lang==="ar"?"» لحده المجاني — التحويل تلقائياً لنموذج مجاني آخر: «":"” — falling back automatically to another free model: “")+attempts[i+1].label+"”", "t-run");
-        await sleep(2000);
-        continue;
+    const att = attempts[i];
+    for(let r=0;r<3;r++){
+      try{
+        if(isAnonPollinations(att.base, att.key)){
+          const gapMs = 45000 - (Date.now() - lastFreeCallAt);
+          if(gapMs > 0) await waitSeconds(Math.ceil(gapMs/1000), lang==="ar" ? "⏳ الطبقة المجانية: رد واحد كل 45 ثانية — انتظار" : "⏳ Free tier: one reply every 45s — waiting");
+        }
+        const out = await callLLMOnce(att.base, att.model, att.key, messages, opts);
+        lastFreeCallAt = Date.now();
+        return out;
+      }catch(e){
+        lastErr = e;
+        if(e.isRateLimit && r < 2){
+          lastFreeCallAt = Date.now();
+          const waitSec = e.retryAfter || 45;
+          log((lang==="ar"?"⚠️ وصل «":"⚠️ Rate limit on “")+att.label+(lang==="ar"?"» لحده المجاني — إعادة المحاولة تلقائياً بعد ":"” — auto-retrying after ")+waitSec+(lang==="ar"?" ثانية…":"s…"), "t-run");
+          await waitSeconds(waitSec, lang==="ar" ? "⏳ إعادة المحاولة بعد" : "⏳ Retrying in");
+          continue;
+        }
+        if(e.isRateLimit) lastFreeCallAt = Date.now();
+        break;
       }
-      if(e.isRateLimit) throw rateLimitError();
-      throw e;
     }
+    if(lastErr && lastErr.isRateLimit && i < attempts.length-1){
+      log((lang==="ar"?"⚠️ وصل «":"⚠️ Rate limit on “")+att.label+(lang==="ar"?"» لحده المجاني — التحويل تلقائياً لنموذج مجاني آخر: «":"” — falling back automatically to another free model: “")+attempts[i+1].label+"”", "t-run");
+      await sleep(2000);
+      continue;
+    }
+    if(lastErr) throw lastErr.isRateLimit ? rateLimitError() : lastErr;
   }
   throw lastErr || rateLimitError();
 }
@@ -948,7 +988,13 @@ async function callLLMJSON(systemPrompt, userPrompt, label){
 }
 
 /* Sequential queue helper: small delay between LLM calls (anonymous tier). */
-async function llmGap(){ log(lang==="ar"?"⏳ انتظار 3 ثواني (الطبقة المجانية)…":"⏳ waiting 3s (free tier)…","t-run"); await sleep(3000); }
+async function llmGap(){
+  if(isAnonPollinations(settings.base, settings.key)){
+    const gapMs = 45000 - (Date.now() - lastFreeCallAt);
+    if(gapMs > 0){ await waitSeconds(Math.ceil(gapMs/1000), lang==="ar"?"⏳ انتظار (الطبقة المجانية: رد كل 45 ثانية)":"⏳ waiting (free tier: one reply every 45s)"); return; }
+  }
+  log(lang==="ar"?"⏳ انتظار 3 ثواني (الطبقة المجانية)…":"⏳ waiting 3s (free tier)…","t-run"); await sleep(3000);
+}
 
 /* ---------- Research (Wikipedia + DuckDuckGo, CORS-open) ---------- */
 async function researchTopic(topic){
