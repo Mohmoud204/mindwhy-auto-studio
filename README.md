@@ -28,8 +28,8 @@ The app generates per-scene image-to-video prompts for **both** models: `wan-pro
 
 ## LLM engine (free, no key required)
 
-- **Recommended: Groq free key** — fastest, no 45s waits (see "Text providers" below). **Default without any key: Pollinations keyless text** — `POST https://text.pollinations.ai/openai`, model `openai-fast`, OpenAI-compatible. Verified working from this VM (1.3s) and from a browser (1997 ms). Anonymous tier: one request at a time per IP with gaps — the app queues LLM calls sequentially and enforces the anonymous tier's 45s gap between replies (with a visible countdown and automatic retry on HTTP 402 FREE_LIMIT) and shows "waiting" honestly.
-- **Presets in Settings:** **Groq free key** (default `llama-3.3-70b-versatile`, alt `llama-3.1-8b-instant`), Pollinations keyless (default when no key is saved), **Gemini free key** (`https://generativelanguage.googleapis.com/v1beta/openai`, `gemini-2.5-flash` / `gemini-2.0-flash`), **OpenRouter free** (`openrouter/free`), plus custom base URL + model + key (free OpenAI-compatible providers only). Keys are saved **separately per provider** in `localStorage` and are sent nowhere except the chosen provider.
+- **Recommended: OmniRoute on your PC, or a Groq free key** — fastest, no 45s waits (see "Text providers" below). **Default without any key: Pollinations keyless text** — `POST https://text.pollinations.ai/openai`, model `openai-fast`, OpenAI-compatible. Verified working from this VM (1.3s) and from a browser (1997 ms). Anonymous tier: one request at a time per IP with gaps — the app queues LLM calls sequentially and enforces the anonymous tier's 45s gap between replies (with a visible countdown and automatic retry on HTTP 402 FREE_LIMIT) and shows "waiting" honestly.
+- **Presets in Settings:** **Groq free key** (default `openai/gpt-oss-120b`, alt `openai/gpt-oss-20b`), Pollinations keyless (default when no key is saved), **Gemini free key** (`https://generativelanguage.googleapis.com/v1beta/openai`, `gemini-2.5-flash` / `gemini-2.0-flash`), **OpenRouter free** (`openrouter/free`), plus custom base URL + model + key (free OpenAI-compatible providers only). Keys are saved **separately per provider** in `localStorage` and are sent nowhere except the chosen provider.
 - Long outputs: `max_tokens` 6000. If a JSON reply fails to parse, the app retries once with "reply with JSON only", then shows the raw text and the parse error honestly — never silently faking a result.
 - All fetches have timeouts (AbortController: 90s text, 120s images) and show the exact error in Arabic.
 
@@ -39,10 +39,11 @@ The app generates per-scene image-to-video prompts for **both** models: `wan-pro
 Priority for text generation — the app tries them in this order and falls back automatically:
 
 1. **Your chosen provider** (whatever preset you picked in Settings).
-2. **Groq (free key)** — `llama-3.3-70b-versatile` (default) or `llama-3.1-8b-instant`. Fast, generous free tier, OpenAI-compatible. Get a free key in ~2 minutes: sign in with Google at **https://console.groq.com/keys** (no card) and paste the key once in Settings. Once saved, Groq is tried first whenever another provider hits its limit.
-3. **Gemini (free key)** — `gemini-2.5-flash` / `gemini-2.0-flash` from AI Studio (no card).
-4. **OpenRouter (free key)** — `:free` models, e.g. `openrouter/free`.
-5. **Pollinations keyless (last resort)** — no key needed, but the anonymous tier allows only 1 reply every 45 seconds per IP; the app waits automatically (visible countdown) and retries on HTTP 402 FREE_LIMIT.
+2. **OmniRoute (local, on your PC)** — base `http://localhost:20128/v1`, model = your Combo name (a combo of free models with auto-fallback). Free, open-source, runs on your computer (omniroute.online). Works only from your computer's browser, not from your phone. If OmniRoute is not running, the app falls back automatically.
+3. **Groq (free key)** — `openai/gpt-oss-120b` (default) or `openai/gpt-oss-20b` (30 RPM / 1,000 RPD / 8,000 TPM / 200,000 TPD each on the free tier). Get a free key in ~2 minutes: sign in with Google at **https://console.groq.com/keys** (no card) and paste the key once in Settings.
+4. **Gemini (free key)** — `gemini-2.5-flash` / `gemini-2.0-flash` from AI Studio (no card).
+5. **OpenRouter (free key)** — `:free` models, e.g. `openrouter/free`.
+6. **Pollinations keyless (last resort)** — no key needed, but the anonymous tier allows only 1 reply every 45 seconds per IP; the app waits automatically (visible countdown) and retries on HTTP 402 FREE_LIMIT.
 
 Keys are saved **separately per provider** in the browser (localStorage) and stay saved when you switch providers. A provider with no saved key is skipped in the chain, so a missing key never blocks a run. No paid model, paid tier, or paid provider anywhere.
 

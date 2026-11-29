@@ -488,6 +488,7 @@ footer{padding:18px 22px 30px; text-align:center; color:var(--muted2); font-size
       <div class="field">
         <label data-i18n="presetLabel">مزود مجاني — دوس لواحد:</label>
         <div class="btnrow" style="margin-top:0">
+          <button class="btn ghost small preset-btn" data-preset="omniroute">OmniRoute — على جهازك 🏠</button>
           <button class="btn ghost small preset-btn" data-preset="groq">Groq — مجاني وسريع ⚡</button>
           <button class="btn ghost small preset-btn" data-preset="gemini">Google Gemini — مجاني</button>
           <button class="btn ghost small preset-btn" data-preset="openrouter">OpenRouter — نماذج :free</button>
@@ -496,12 +497,13 @@ footer{padding:18px 22px 30px; text-align:center; color:var(--muted2); font-size
         </div>
       </div>
       <div class="okbox" data-i18n="groqNote" style="margin-top:0;margin-bottom:12px">⚡ الأسرع وبلا انتظار 45 ثانية: مفتاح Groq المجاني (بلا بطاقة) — أنشئه من console.groq.com/keys والصقه هنا مرة واحدة. إنشاء المفتاح بتسجيل دخول Google ويستغرق دقيقتين. Pollinations يبقى احتياطياً بدون مفتاح.</div>
+      <div class="okbox" data-i18n="omniNote" style="margin-top:0;margin-bottom:12px">🏠 OmniRoute (على جهازك): شغّل OmniRoute على جهازك، واكتب اسم الـ Combo في خانة Model — فيه موديلات نص وصور وفيديو وصوت. يعمل فقط من متصفح جهازك، وليس من الهاتف. لو OmniRoute مش شغال، التطبيق بيحوّل لوحده لمزود مجاني تاني.</div>
       <div class="hint">🔑 <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a></div>
       <div class="field" id="groqModelRow" style="display:none">
         <label for="groqModel">Groq model</label>
         <select id="groqModel" dir="ltr" style="text-align:left">
-          <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile — الأقوى (افتراضي)</option>
-          <option value="llama-3.1-8b-instant">llama-3.1-8b-instant — الأسرع</option>
+          <option value="openai/gpt-oss-120b">openai/gpt-oss-120b — الأقوى (افتراضي)</option>
+          <option value="openai/gpt-oss-20b">openai/gpt-oss-20b — الأسرع</option>
         </select>
       </div>
       <div class="okbox" data-i18n="freeOnlyNote" style="margin-top:0;margin-bottom:12px">🆓 نماذج مجانية فقط — لا يوجد أي موديل مدفوع في هذا التطبيق. عند انتهاء حصة نموذج مجاني، ينتقل التطبيق تلقائياً لنموذج مجاني آخر، وإن وصلت كلها لحدها يقول لك: انتظر بضع دقائق وحاول مجدداً — لا تدفع أبداً.</div>
@@ -682,6 +684,7 @@ ar:{
   settingsDesc:"المفتاح يُحفظ في متصفحك فقط (localStorage) ولا يُرسل لأي خادم خاص بنا — لأنه لا يوجد خادم أصلاً. الأسرع: مفتاح Groq المجاني. وبدون أي مفتاح، يعمل Pollinations المجاني بدون تسجيل.",
   presetLabel:"مزود مجاني — دوس لواحد:",
   groqNote:"⚡ الأسرع وبلا انتظار 45 ثانية: مفتاح Groq المجاني (بلا بطاقة) — أنشئه من console.groq.com/keys والصقه هنا مرة واحدة. إنشاء المفتاح بتسجيل دخول Google ويستغرق دقيقتين. Pollinations يبقى احتياطياً بدون مفتاح.",
+  omniNote:"🏠 OmniRoute (على جهازك): شغّل OmniRoute على جهازك، واكتب اسم الـ Combo في خانة Model — فيه موديلات نص وصور وفيديو وصوت. يعمل فقط من متصفح جهازك، وليس من الهاتف. لو OmniRoute مش شغال، التطبيق بيحوّل لوحده لمزود مجاني تاني.",
   keyHint:"(المفتاح يُحفظ لكل مزود على حدة — Pollinations لا يحتاج مفتاحاً)",
   saveSettings:"💾 حفظ الإعدادات", testConn:"🔌 اختبار الاتصال",
   anonNote:"💡 Pollinations المجاني بدون مفتاح هو الاحتياطي الأخير: رد واحد كل 45 ثانية لكل IP — التطبيق ينتظر تلقائياً ويعرض عدّاد الانتظار. Gemini مجاني بمفتاح من AI Studio (بدون بطاقة): gemini-2.5-flash / gemini-2.0-flash. OpenRouter المجاني: 20 طلب/دقيقة و50 طلب/يوم على حساب جديد — الموديل الافتراضي openrouter/free.",
@@ -754,6 +757,7 @@ en:{
   settingsDesc:"Your key is stored in your browser only (localStorage) and sent nowhere except the provider you choose — there is no server of ours at all. Fastest: a free Groq key. Without any key, free keyless Pollinations works.",
   presetLabel:"Free provider — tap one:",
   groqNote:"⚡ Fastest with no 45s wait: a free Groq key (no card) — create it at console.groq.com/keys and paste it here once. Google sign-in, about 2 minutes. Pollinations stays as the keyless fallback.",
+  omniNote:"🏠 OmniRoute (on your computer): run OmniRoute on your PC and type your Combo name in the Model field — it has text, image, video and audio models. Works only from your computer's browser, not from your phone. If OmniRoute is not running, the app falls back automatically to another free provider.",
   keyHint:"(Key is saved separately per provider — Pollinations needs no key)",
   saveSettings:"💾 Save settings", testConn:"🔌 Test connection",
   anonNote:"💡 Keyless Pollinations is the last-resort fallback: one reply every 45s per IP — the app waits automatically and shows a countdown. Gemini is free with a key from AI Studio (no card): gemini-2.5-flash / gemini-2.0-flash. OpenRouter free: 20 req/min and 50 req/day on a new account — default model openrouter/free.",
@@ -783,13 +787,14 @@ const STEPS = [
 ];
 
 const PRESETS = {
-  groq:{base:"https://api.groq.com/openai/v1", model:"llama-3.3-70b-versatile", key:""},
+  omniroute:{base:"http://localhost:20128/v1", model:"", key:""},
+  groq:{base:"https://api.groq.com/openai/v1", model:"openai/gpt-oss-120b", key:""},
   pollinations:{base:"https://text.pollinations.ai/openai", model:"openai-fast", key:""},
   gemini:{base:"https://generativelanguage.googleapis.com/v1beta/openai", model:"gemini-2.5-flash", key:""},
   openrouter:{base:"https://openrouter.ai/api/v1", model:"openrouter/free", key:""},
   custom:{base:"", model:"", key:""}
 };
-const GROQ_MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+const GROQ_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"];
 
 let lang = localStorage.getItem(LS_LANG) || "ar";
 let settings = loadJSON(LS_SETTINGS, null) || {preset:"pollinations", base:PRESETS.pollinations.base, model:PRESETS.pollinations.model, key:""};
@@ -799,6 +804,8 @@ let settings = loadJSON(LS_SETTINGS, null) || {preset:"pollinations", base:PRESE
    into keys[preset]. Pollinations needs no key; Custom keeps its key in
    settings.key only. */
 function normalizeSettings(){
+  if(typeof settings.omniCombo !== "string") settings.omniCombo = "";
+  if(settings.preset === "omniroute" && !settings.model && settings.omniCombo) settings.model = settings.omniCombo;
   if(!settings.keys) settings.keys = {};
   ["groq","gemini","openrouter"].forEach(p=>{ if(typeof settings.keys[p] !== "string") settings.keys[p] = ""; });
   if(settings.key && (settings.preset === "groq" || settings.preset === "gemini" || settings.preset === "openrouter")){
@@ -882,10 +889,11 @@ async function fetchWithTimeout(url, options, timeoutMs){
    FREE model automatically; if every free model is limited, it tells the
    user plainly to wait. It never suggests paying or upgrading. */
 const KEYED_PRESETS = ["groq", "gemini", "openrouter"];
-/* Fallback chain (free only): [chosen preset] + [Groq if a key is saved] +
-   [Gemini if a key is saved] + [OpenRouter if a key is saved] +
-   [Pollinations keyless, last resort]. Identical base+model pairs are deduped.
-   A keyed provider with no saved key is skipped (with a log line) so a
+/* Fallback chain (free only): [chosen preset] + [OmniRoute if a Combo name
+   is saved] + [Groq if a key is saved] + [Gemini if a key is saved] +
+   [OpenRouter if a key is saved] + [Pollinations keyless, last resort].
+   Identical base+model pairs are deduped. A keyed provider with no saved
+   key (or OmniRoute with no Combo name) is skipped (with a log line) so a
    missing key never blocks the run — the chain falls through. */
 function buildAttempts(){
   const seen = new Set();
@@ -896,12 +904,15 @@ function buildAttempts(){
     seen.add(k);
     list.push({base: String(base || "").replace(/\/+$/, ""), model: model, key: key || "", label: label});
   }
-  if(KEYED_PRESETS.indexOf(settings.preset) !== -1 && !settings.key){
+  if(settings.preset === "omniroute" && !settings.model){
+    log((lang==="ar"?"ℹ️ لم تكتب اسم الـ Combo لـ OmniRoute — سيُتخطى ويُستخدم مزود مجاني آخر. اكتب اسم الـ Combo في خانة Model وشغّل OmniRoute على جهازك.":"ℹ️ No OmniRoute Combo name typed — skipping it and using another free provider. Type your Combo name in the Model field and run OmniRoute on your computer."), "t-run");
+  } else if(KEYED_PRESETS.indexOf(settings.preset) !== -1 && !settings.key){
     log((lang==="ar"?"ℹ️ لا يوجد مفتاح محفوظ لـ «":"ℹ️ No key saved for “")+providerLabel()+(lang==="ar"?"» — سيُتخطى ويُستخدم مزود مجاني آخر.":"” — skipping it and using another free provider."), "t-run");
   } else {
     add(settings.base, settings.model, settings.key, providerLabel());
   }
   const keys = settings.keys || {};
+  if(settings.preset !== "omniroute" && settings.omniCombo) add(PRESETS.omniroute.base, settings.omniCombo, "", "OmniRoute");
   if(settings.preset !== "groq" && keys.groq) add(PRESETS.groq.base, PRESETS.groq.model, keys.groq, "Groq");
   if(settings.preset !== "gemini" && keys.gemini) add(PRESETS.gemini.base, PRESETS.gemini.model, keys.gemini, "Gemini");
   if(settings.preset !== "openrouter" && keys.openrouter) add(PRESETS.openrouter.base, PRESETS.openrouter.model, keys.openrouter, "OpenRouter");
@@ -909,7 +920,7 @@ function buildAttempts(){
   return list;
 }
 function providerLabel(){
-  return {pollinations:"Pollinations", groq:"Groq", gemini:"Gemini", openrouter:"OpenRouter", custom:"Custom"}[settings.preset] || "Custom";
+  return {pollinations:"Pollinations", groq:"Groq", gemini:"Gemini", openrouter:"OpenRouter", omniroute:"OmniRoute", custom:"Custom"}[settings.preset] || "Custom";
 }
 function rateLimitError(){
   const e = new Error(lang==="ar"
@@ -939,6 +950,9 @@ async function callLLMOnce(baseUrl, model, key, messages, opts){
   try{
     res = await fetchWithTimeout(base + "/chat/completions", {method:"POST", headers:headers, body: JSON.stringify(body)}, 90000);
   }catch(e){
+    if(base.indexOf("localhost") !== -1 || base.indexOf("127.0.0.1") !== -1){
+      throw new Error(lang==="ar"?"تعذّر الوصول إلى OmniRoute على جهازك — تأكد أن OmniRoute شغال وأن اسم الـ Combo في خانة Model صحيح. (يعمل فقط من متصفح جهازك، وليس من الهاتف.)":"Could not reach OmniRoute on your computer — make sure OmniRoute is running and the Combo name in the Model field is correct. (It only works from your computer's browser, not from your phone.)");
+    }
     throw new Error((lang==="ar"?"فشل الاتصال بالنموذج: ":"Model connection failed: ") + (e.name==="AbortError" ? (lang==="ar"?"انتهت المهلة (90 ثانية)":"timed out (90s)") : e.message));
   }
   if(!res.ok){
@@ -1801,7 +1815,8 @@ function fillSettings(){
   $("setKey").placeholder = isPoll ? (lang==="ar" ? "لا يحتاج مفتاح" : "No key needed") : "—";
   const gmRow = $("groqModelRow"); if(gmRow) gmRow.style.display = settings.preset === "groq" ? "" : "none";
   const gm = $("groqModel");
-  if(gm) gm.value = (settings.model === "llama-3.1-8b-instant") ? "llama-3.1-8b-instant" : "llama-3.3-70b-versatile";
+  if(gm) gm.value = (settings.model === "openai/gpt-oss-20b") ? "openai/gpt-oss-20b" : "openai/gpt-oss-120b";
+  $("setModel").placeholder = settings.preset === "omniroute" ? (lang==="ar"?"اسم الـ Combo من إعدادات OmniRoute":"Combo name from your OmniRoute settings") : "";
 }
 async function testConnection(){
   setStatus("connStatus", lang==="ar"?"⏳ جارٍ اختبار الاتصال…":"⏳ Testing connection…");
@@ -1903,7 +1918,7 @@ function wire(){
     const keys = settings.keys || {};
     const isCustom = b.dataset.preset === "custom";
     const k = b.dataset.preset === "pollinations" ? "" : (isCustom ? settings.key : (keys[b.dataset.preset] || ""));
-    settings = {preset: b.dataset.preset, base: isCustom ? settings.base : p.base, model: isCustom ? settings.model : p.model, key: k, keys: keys};
+    settings = {preset: b.dataset.preset, base: isCustom ? settings.base : p.base, model: b.dataset.preset === "omniroute" ? (settings.omniCombo || "") : (isCustom ? settings.model : p.model), key: k, keys: keys, omniCombo: settings.omniCombo || ""};
     fillSettings();
     setStatus("connStatus", (lang==="ar"?"تم تطبيق إعداد «":"Applied preset “")+b.textContent.trim()+"” — "+(lang==="ar"?"دوس «حفظ الإعدادات».\n":"press “Save settings”."));
   }));
@@ -1913,7 +1928,7 @@ function wire(){
     const keys = settings.keys || {};
     const k = $("setKey").value.trim();
     if(settings.preset === "groq" || settings.preset === "gemini" || settings.preset === "openrouter") keys[settings.preset] = k;
-    settings = {preset: settings.preset, base: $("setBase").value.trim().replace(/\/+$/,""), model: $("setModel").value.trim(), key: k, keys: keys};
+    settings = {preset: settings.preset, base: $("setBase").value.trim().replace(/\/+$/,""), model: $("setModel").value.trim(), key: k, keys: keys, omniCombo: settings.preset === "omniroute" ? $("setModel").value.trim() : (settings.omniCombo || "")};
     saveJSON(LS_SETTINGS, settings);
     setStatus("connStatus", "✅ "+(lang==="ar"?"تم حفظ الإعدادات في متصفحك فقط.":"Settings saved in your browser only."));
   });
