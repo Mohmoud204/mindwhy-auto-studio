@@ -259,7 +259,7 @@ footer{padding:18px 22px 30px; text-align:center; color:var(--muted2); font-size
             <li data-i18n="can2">بحث بمصادر حقيقية (ويكيبيديا + DuckDuckGo) تُحفظ في الوصف</li>
             <li data-i18n="can3">توليد صورة لكل مشهد + مصغّرة بالسؤال</li>
             <li data-i18n="can4">تصدير نص التعليق الصوتي لكل مشهد جاهز لـ TTSMaker</li>
-            <li data-i18n="can5">ملف ترجمة .ass + سكريبت مونتاج ffmpeg + برومبتات Wan 2.1</li>
+            <li data-i18n="can5">ملف ترجمة .ass + سكريبت مونتاج ffmpeg + برومبتات Wan 2.1 وLTX-Video</li>
             <li data-i18n="can6">باكدج نشر كامل: عنوان + وصف + تاجز + شورتس + تعليق مثبّت</li>
           </ul>
         </div>
@@ -269,7 +269,7 @@ footer{padding:18px 22px 30px; text-align:center; color:var(--muted2); font-size
             <li data-i18n="cant1">لا يوجد مونتاج فيديو داخل المتصفح — التطبيق يجهّز الملفات وأنت تركّبها بـ ffmpeg</li>
             <li data-i18n="cant2">لا يوجد صوت Christ داخل التطبيق — الصوت الحقيقي من TTSMaker بالنص المُصدَّر</li>
             <li data-i18n="cant3">لا يوجد رفع مباشر على يوتيوب — الرفع يدوي من YouTube Studio</li>
-            <li data-i18n="cant4">لا يوجد توليد فيديو AI داخل التطبيق (حظر 403 إقليمي) — بدلاً منه برومبت Wan 2.1 جاهز لكل مشهد</li>
+            <li data-i18n="cant4">لا يوجد توليد فيديو AI داخل التطبيق (حظر 403 إقليمي) — بدلاً منه برومبت Wan 2.1 وLTX-Video جاهز لكل مشهد</li>
             <li data-i18n="cant5">لا يخترع مصادر أبداً — لو لم يجد مصادر حقيقية يقول لك بصراحة</li>
           </ul>
         </div>
@@ -384,7 +384,7 @@ footer{padding:18px 22px 30px; text-align:center; color:var(--muted2); font-size
     <!-- STEP 4c: SCENES -->
     <section class="panel" id="sec-scenes">
       <h2><span class="step-no">6</span> <span data-i18n="scenesTitle">تقسيم المشاهد</span> <span class="badge" id="badge-scenes" data-status="waiting">⏳ بانتظار</span></h2>
-      <p class="desc" data-i18n="scenesDesc">السكريبت بيتقسّم لمشاهد — كل مشهد نص صوتي دقيق + وصف صورة بقفل الشخصية واللبس + برومبت Wan 2.1 لتحويل الصورة لفيديو. الطلبات بتتبعت على دفعات (كل قسم لوحده، بحد أقصى 10 مشاهد للطلب الواحد).</p>
+      <p class="desc" data-i18n="scenesDesc">السكريبت بيتقسّم لمشاهد — كل مشهد نص صوتي دقيق + وصف صورة بقفل الشخصية واللبس + برومبت Wan 2.1 وLTX-Video لتحويل الصورة لفيديو. الطلبات بتتبعت على دفعات (كل قسم لوحده، بحد أقصى 10 مشاهد للطلب الواحد).</p>
       <div class="btnrow" style="margin-top:0">
         <button class="btn" id="btnRunScenes" data-i18n="runScenes">🎬 قسّم المشاهد</button>
         <button class="btn ghost" id="btnDownloadScenesJson" disabled data-i18n="dlScenes">⬇ scenes.json</button>
@@ -423,11 +423,26 @@ footer{padding:18px 22px 30px; text-align:center; color:var(--muted2); font-size
     <!-- STEP 4f: SUBTITLES + MONTAGE FILES -->
     <section class="panel" id="sec-files">
       <h2><span class="step-no">9</span> <span data-i18n="filesTitle">الترجمة + ملفات المونتاج</span> <span class="badge" id="badge-files" data-status="waiting">⏳ بانتظار</span></h2>
-      <p class="desc" data-i18n="filesDesc">ملفات جاهزة للتنزيل: ترجمة ASS (أبيض بحد أسود سميك، منطقة آمنة، سطرين كحد أقصى) + سكريبت مونتاج ffmpeg + برومبتات Wan 2.1 لتحويل كل صورة مشهد لفيديو.</p>
+      <p class="desc" data-i18n="filesDesc">ملفات جاهزة للتنزيل: ترجمة ASS (أبيض بحد أسود سميك، منطقة آمنة، سطرين كحد أقصى) + سكريبت مونتاج ffmpeg + برومبتات Wan 2.1 وLTX-Video لتحويل كل صورة مشهد لفيديو.</p>
+      <div class="field" style="margin-top:0">
+        <label for="videoModelSelect" data-i18n="videoModelLabel">موديل تحويل الصورة لفيديو</label>
+        <select id="videoModelSelect">
+          <option value="wan" data-i18n="videoModelWan">Wan 2.1</option>
+          <option value="ltx" data-i18n="videoModelLtx">LTX-Video</option>
+          <option value="both" selected data-i18n="videoModelBoth">الاثنان معاً — Wan 2.1 + LTX-Video</option>
+        </select>
+      </div>
+      <div class="infobox" style="margin-top:0">
+        <div data-i18n="videoWanLine">🎬 Wan 2.1: جودة حركة أقوى وتفاصيل أدق، لكنه يحتاج GPU أكبر ووقت أطول.</div>
+        <div data-i18n="videoLtxLine">⚡ LTX-Video: أسرع وأخف، ممتاز للدفعات السريعة وتجربة المشاهد بسرعة.</div>
+        <div data-i18n="videoGpuNote">💻 ملاحظة GPU: الموديلات الصغيرة (Wan 2.1 1.3B وأنواع LTX الصغيرة) تشتغل على Colab المجاني T4، والموديلات الكبيرة 13B/14B تحتاج GPU أكبر مثل Kaggle P100.</div>
+      </div>
       <div class="btnrow" style="margin-top:0">
         <button class="btn" id="btnDownloadAss" data-i18n="dlAss">⬇ subtitles.ass</button>
         <button class="btn" id="btnDownloadFfmpeg" data-i18n="dlFfmpeg">⬇ ffmpeg-montage.sh</button>
         <button class="btn" id="btnDownloadWan" data-i18n="dlWan">⬇ wan-prompts.txt</button>
+        <button class="btn" id="btnDownloadLtx" data-i18n="dlLtx">⬇ ltx-prompts.txt</button>
+        <button class="btn" id="btnDownloadVideoPrompts" data-i18n="dlVideoPrompts">⬇ video-prompts.txt</button>
         <button class="btn ghost" id="btnDownloadScriptTxt" data-i18n="dlScript">⬇ script.txt</button>
       </div>
       <div class="status-line" id="filesStatus"></div>
@@ -604,12 +619,12 @@ ar:{
   can2:"بحث بمصادر حقيقية (ويكيبيديا + DuckDuckGo) تُحفظ في الوصف",
   can3:"توليد صورة لكل مشهد + مصغّرة بالسؤال",
   can4:"تصدير نص التعليق الصوتي لكل مشهد جاهز لـ TTSMaker",
-  can5:"ملف ترجمة .ass + سكريبت مونتاج ffmpeg + برومبتات Wan 2.1",
+  can5:"ملف ترجمة .ass + سكريبت مونتاج ffmpeg + برومبتات Wan 2.1 وLTX-Video",
   can6:"باكدج نشر كامل: عنوان + وصف + تاجز + شورتس + تعليق مثبّت",
   cant1:"لا يوجد مونتاج فيديو داخل المتصفح — التطبيق يجهّز الملفات وأنت تركّبها بـ ffmpeg",
   cant2:"لا يوجد صوت Christ داخل التطبيق — الصوت الحقيقي من TTSMaker بالنص المُصدَّر",
   cant3:"لا يوجد رفع مباشر على يوتيوب — الرفع يدوي من YouTube Studio",
-  cant4:"لا يوجد توليد فيديو AI داخل التطبيق (حظر 403 إقليمي) — بدلاً منه برومبت Wan 2.1 جاهز لكل مشهد",
+  cant4:"لا يوجد توليد فيديو AI داخل التطبيق (حظر 403 إقليمي) — بدلاً منه برومبت Wan 2.1 وLTX-Video جاهز لكل مشهد",
   cant5:"لا يخترع مصادر أبداً — لو لم يجد مصادر حقيقية يقول لك بصراحة",
   topicTitle:"الموضوع", topicDesc:"اكتب موضوع الفيديو أو فئة عامة — مثلاً \"psychology of memory\" أو \"why we procrastinate\".",
   topicLabel:"الموضوع / الفئة", quickTopics:"مواضيع جاهزة — دوس لواحد:",
@@ -627,7 +642,7 @@ ar:{
   srcTitle:"عنوان المصدر", srcUrl:"الرابط", srcSnippet:"مقتطف / ملخص (يُستخدم في السكريبت)", addSource:"＋ إضافة مصدر يدوياً",
   scriptTitle:"السكريبت + باكدج النشر", scriptDesc:"السكريبت كامل بالإنجليزية الأمريكية + العنوان والوصف بالمصادر والتاجز وسؤال المصغرة و3 شورتس. دي نقطة الموافقة التانية — المشاهد مش هتتقسّم إلا بعد اعتمادك.",
   runScript:"✍️ اكتب السكريبت", approveScript:"✅ اعتمد السكريبت", continueNoApprove:"⏭ متابعة بدون اعتماد",
-  scenesTitle:"تقسيم المشاهد", scenesDesc:"السكريبت بيتقسّم لمشاهد — كل مشهد نص صوتي دقيق + وصف صورة بقفل الشخصية واللبس + برومبت Wan 2.1 لتحويل الصورة لفيديو. الطلبات بتتبعت على دفعات (كل قسم لوحده، بحد أقصى 10 مشاهد للطلب الواحد).",
+  scenesTitle:"تقسيم المشاهد", scenesDesc:"السكريبت بيتقسّم لمشاهد — كل مشهد نص صوتي دقيق + وصف صورة بقفل الشخصية واللبس + برومبت Wan 2.1 وLTX-Video لتحويل الصورة لفيديو. الطلبات بتتبعت على دفعات (كل قسم لوحده، بحد أقصى 10 مشاهد للطلب الواحد).",
   runScenes:"🎬 قسّم المشاهد", dlScenes:"⬇ scenes.json",
   thVoice:"النص الصوتي", thImg:"الصورة", thDur:"المدة", thStatus:"الحالة",
   imgTitle:"صور المشاهد", imgDesc:"صورة لكل مشهد عبر Pollinations (Flux) — 1280×720. دفعات من 10 صور، 5 ثواني بين الدفعات. الصورة الفاشلة ليها زر إعادة.",
@@ -635,9 +650,13 @@ ar:{
   voiceTitle:"التعليق الصوتي — Christ", voiceDesc:"الصوت الحقيقي هو Christ من TTSMaker (صوت 2599، ذكر أمريكي). التطبيق يصدّر نص كل مشهد في ملف منفصّل جاهز للصق في TTSMaker، ومدة الفيديو النهائية تتبع مدة الصوت.",
   voiceWarn:"🔊 الصوت: Christ — TTSMaker voice 2599 (US male). افتح ttsmaker.com، الصق نص كل مشهد، نزّل الصوت، وكرر لكل مشهد. المعاينة هنا بصوت المتصفح فقط — ليست صوت Christ.",
   exportVoice:"⬇ تنزيل نصوص التعليق (ملف لكل مشهد)", exportVoiceAll:"⬇ تنزيل voiceover.txt (كل المشاهد في ملف واحد)",
-  filesTitle:"الترجمة + ملفات المونتاج", filesDesc:"ملفات جاهزة للتنزيل: ترجمة ASS (أبيض بحد أسود سميك، منطقة آمنة، سطرين كحد أقصى) + سكريبت مونتاج ffmpeg + برومبتات Wan 2.1 لتحويل كل صورة مشهد لفيديو.",
-  dlAss:"⬇ subtitles.ass", dlFfmpeg:"⬇ ffmpeg-montage.sh", dlWan:"⬇ wan-prompts.txt", dlScript:"⬇ script.txt",
-  filesNote:"خطوات المونتاج: 1) ولّد صوت كل مشهد من TTSMaker. 2) حوّل كل صورة لفيديو قصير بـ Wan 2.1 (البرومبتات في wan-prompts.txt). 3) حط المقاطع والصوتيات في نفس المجلد مع الملفات دي. 4) شغّل ffmpeg-montage.sh — هيطلع الفيديو النهائي 1080p بالترجمة محروقة.",
+  filesTitle:"الترجمة + ملفات المونتاج", filesDesc:"ملفات جاهزة للتنزيل: ترجمة ASS (أبيض بحد أسود سميك، منطقة آمنة، سطرين كحد أقصى) + سكريبت مونتاج ffmpeg + برومبتات Wan 2.1 وLTX-Video لتحويل كل صورة مشهد لفيديو.",
+  dlAss:"⬇ subtitles.ass", dlFfmpeg:"⬇ ffmpeg-montage.sh", dlWan:"⬇ wan-prompts.txt", dlLtx:"⬇ ltx-prompts.txt", dlVideoPrompts:"⬇ video-prompts.txt", dlScript:"⬇ script.txt",
+  filesNote:"خطوات المونتاج: 1) ولّد صوت كل مشهد من TTSMaker. 2) حوّل كل صورة لفيديو قصير بـ Wan 2.1 أو LTX-Video (البرومبتات في wan-prompts.txt وltx-prompts.txt، أو الملف المجمّع video-prompts.txt). 3) حط المقاطع والصوتيات في نفس المجلد مع الملفات دي. 4) شغّل ffmpeg-montage.sh — هيطلع الفيديو النهائي 1080p بالترجمة محروقة.",
+  videoModelLabel:"موديل تحويل الصورة لفيديو", videoModelWan:"Wan 2.1", videoModelLtx:"LTX-Video", videoModelBoth:"الاثنان معاً — Wan 2.1 + LTX-Video",
+  videoWanLine:"🎬 Wan 2.1: جودة حركة أقوى وتفاصيل أدق، لكنه يحتاج GPU أكبر ووقت أطول.",
+  videoLtxLine:"⚡ LTX-Video: أسرع وأخف، ممتاز للدفعات السريعة وتجربة المشاهد بسرعة.",
+  videoGpuNote:"💻 ملاحظة GPU: الموديلات الصغيرة (Wan 2.1 1.3B وأنواع LTX الصغيرة) تشتغل على Colab المجاني T4، والموديلات الكبيرة 13B/14B تحتاج GPU أكبر مثل Kaggle P100.",
   thumbTitle:"المصغّرة (Thumbnail)", thumbDesc:"المصغّرة لازم تعبّر عن شكل الفيديو كله وتحمل سؤال الفيديو كنص على الصورة. التطبيق يولّد صورة أساس، وبعدين يرسم السؤال عليها (أبيض بحد أسود سميك) وتحمّلها 1280×720.",
   thumbTextLabel:"نص السؤال على المصغّرة", genThumb:"🖼️ ولّد المصغّرة", dlThumb:"⬇ تحميل thumbnail.png (1280×720)",
   pubTitle:"باكدج النشر", pubDesc:"العنوان والوصف بالمصادر والتاجز وسؤال المصغرة والـ 3 شورتس — كل حاجة بزر نسخ. الرفع يدوي من YouTube Studio (النشر المجدول: سبت / تلات / خميس).",
@@ -670,12 +689,12 @@ en:{
   can2:"Research real sources (Wikipedia + DuckDuckGo) saved into the description",
   can3:"Generate one image per scene + a thumbnail with the question",
   can4:"Export per-scene voiceover text ready for TTSMaker",
-  can5:".ass subtitles + ffmpeg montage script + Wan 2.1 prompts",
+  can5:".ass subtitles + ffmpeg montage script + Wan 2.1 and LTX-Video prompts",
   can6:"Full publishing package: title + description + tags + Shorts + pinned comment",
   cant1:"No in-browser video montage — the app prepares the files, you assemble them with ffmpeg",
   cant2:"No Christ voice inside the app — the real voice comes from TTSMaker with the exported text",
   cant3:"No direct YouTube upload — upload manually from YouTube Studio",
-  cant4:"No in-app AI video generation (403 region block) — instead a ready Wan 2.1 prompt per scene",
+  cant4:"No in-app AI video generation (403 region block) — instead a ready Wan 2.1 and LTX-Video prompt per scene",
   cant5:"Never invents sources — if no real sources are found it tells you plainly",
   topicTitle:"Topic", topicDesc:"Type the video topic or a broad category — e.g. \"psychology of memory\" or \"why we procrastinate\".",
   topicLabel:"Topic / category", quickTopics:"Ready topics — tap one:",
@@ -693,7 +712,7 @@ en:{
   srcTitle:"Source title", srcUrl:"URL", srcSnippet:"Snippet / summary (used in the script)", addSource:"＋ Add a source manually",
   scriptTitle:"Script + publishing package", scriptDesc:"The full script in American English + title, description with sources, tags, thumbnail question and 3 Shorts. This is approval gate #2 — scenes are not split until you approve.",
   runScript:"✍️ Write the script", approveScript:"✅ Approve the script", continueNoApprove:"⏭ Continue without approval",
-  scenesTitle:"Scene split", scenesDesc:"The script is split into scenes — each with exact voiceover text + an image prompt with the locked character and outfit + a Wan 2.1 prompt to turn the image into video. Requests go in batches (one section at a time, max 10 scenes per request).",
+  scenesTitle:"Scene split", scenesDesc:"The script is split into scenes — each with exact voiceover text + an image prompt with the locked character and outfit + a Wan 2.1 and LTX-Video prompt to turn the image into video. Requests go in batches (one section at a time, max 10 scenes per request).",
   runScenes:"🎬 Split into scenes", dlScenes:"⬇ scenes.json",
   thVoice:"Voiceover", thImg:"Image", thDur:"Duration", thStatus:"Status",
   imgTitle:"Scene images", imgDesc:"One image per scene via Pollinations (Flux) — 1280×720. Batches of 10 images, 5 seconds between batches. A failed image has a retry button.",
@@ -701,9 +720,13 @@ en:{
   voiceTitle:"Voiceover — Christ", voiceDesc:"The real voice is Christ from TTSMaker (voice 2599, US male). The app exports each scene's text in a separate file ready to paste into TTSMaker, and the final video duration follows the voiceover.",
   voiceWarn:"🔊 Voice: Christ — TTSMaker voice 2599 (US male). Open ttsmaker.com, paste each scene's text, download the audio, repeat per scene. The preview here uses your browser voice only — it is NOT Christ's voice.",
   exportVoice:"⬇ Download voiceover text (one file per scene)", exportVoiceAll:"⬇ Download voiceover.txt (all scenes in one file)",
-  filesTitle:"Subtitles + montage files", filesDesc:"Ready-to-download files: ASS subtitles (white with thick black outline, safe area, max 2 lines) + ffmpeg montage script + Wan 2.1 prompts to turn every scene image into video.",
-  dlAss:"⬇ subtitles.ass", dlFfmpeg:"⬇ ffmpeg-montage.sh", dlWan:"⬇ wan-prompts.txt", dlScript:"⬇ script.txt",
-  filesNote:"Montage steps: 1) Generate each scene's voice on TTSMaker. 2) Turn each image into a short clip with Wan 2.1 (prompts in wan-prompts.txt). 3) Put the clips and audios in one folder with these files. 4) Run ffmpeg-montage.sh — it outputs the final 1080p video with burned-in subtitles.",
+  filesTitle:"Subtitles + montage files", filesDesc:"Ready-to-download files: ASS subtitles (white with thick black outline, safe area, max 2 lines) + ffmpeg montage script + Wan 2.1 and LTX-Video prompts to turn every scene image into video.",
+  dlAss:"⬇ subtitles.ass", dlFfmpeg:"⬇ ffmpeg-montage.sh", dlWan:"⬇ wan-prompts.txt", dlLtx:"⬇ ltx-prompts.txt", dlVideoPrompts:"⬇ video-prompts.txt", dlScript:"⬇ script.txt",
+  filesNote:"Montage steps: 1) Generate each scene's voice on TTSMaker. 2) Turn each image into a short clip with Wan 2.1 or LTX-Video (prompts in wan-prompts.txt and ltx-prompts.txt, or the combined video-prompts.txt). 3) Put the clips and audios in one folder with these files. 4) Run ffmpeg-montage.sh — it outputs the final 1080p video with burned-in subtitles.",
+  videoModelLabel:"Image-to-video model", videoModelWan:"Wan 2.1", videoModelLtx:"LTX-Video", videoModelBoth:"Both — Wan 2.1 + LTX-Video",
+  videoWanLine:"🎬 Wan 2.1: stronger motion quality and finer detail, but needs a bigger GPU and more time.",
+  videoLtxLine:"⚡ LTX-Video: faster and lighter, great for quick batches and trying scenes fast.",
+  videoGpuNote:"💻 GPU note: small models (Wan 2.1 1.3B and small LTX variants) run on free Colab T4; the big 13B/14B models need a bigger GPU like Kaggle P100.",
   thumbTitle:"Thumbnail", thumbDesc:"The thumbnail must show the video's overall shape and carry the video's question as on-image text. The app generates a base image, then draws the question on it (white with thick black outline) and you download it at 1280×720.",
   thumbTextLabel:"Question text on the thumbnail", genThumb:"🖼️ Generate thumbnail", dlThumb:"⬇ Download thumbnail.png (1280×720)",
   pubTitle:"Publishing package", pubDesc:"Title, description with sources, tags, thumbnail question and 3 Shorts — each with a copy button. Upload is manual from YouTube Studio (scheduled publishing: Sat / Tue / Thu).",
@@ -756,6 +779,7 @@ let settings = loadJSON(LS_SETTINGS, null) || {preset:"pollinations", base:PRESE
 let state = {
   topic:"", exclude:"", ideas:[], selectedIdea:null, ideaConfirmed:false,
   durationMin:5, outfit:"wearing a navy hoodie and grey jeans",
+  videoModel:"both",
   sources:[], researchSkipped:false,
   script:null, scriptApproved:false,
   scenes:[], thumbBaseUrl:null, projectId:null, projectName:"",
@@ -1145,7 +1169,7 @@ function renderPublish(){
 function serializeProject(){
   return {id: state.projectId || ("p"+Date.now()), name: state.projectName || state.topic || "Untitled", savedAt: new Date().toISOString(),
     topic: state.topic, exclude: state.exclude, ideas: state.ideas, selectedIdea: state.selectedIdea, ideaConfirmed: state.ideaConfirmed,
-    durationMin: state.durationMin, outfit: state.outfit, sources: state.sources, researchSkipped: state.researchSkipped,
+    durationMin: state.durationMin, outfit: state.outfit, videoModel: state.videoModel, sources: state.sources, researchSkipped: state.researchSkipped,
     script: state.script, scriptApproved: state.scriptApproved, scenes: state.scenes, thumbBaseUrl: state.thumbBaseUrl};
 }
 function autosave(){
@@ -1181,7 +1205,7 @@ function loadProject(id){
   const p = (loadJSON(LS_PROJECTS, [])).find(x=>x.id===id);
   if(!p) return;
   state.topic=p.topic||""; state.exclude=p.exclude||""; state.ideas=p.ideas||[]; state.selectedIdea=p.selectedIdea||null; state.ideaConfirmed=!!p.ideaConfirmed;
-  state.durationMin=p.durationMin||5; state.outfit=p.outfit||state.outfit; state.sources=p.sources||[]; state.researchSkipped=!!p.researchSkipped;
+  state.videoModel=p.videoModel||"both"; state.durationMin=p.durationMin||5; state.outfit=p.outfit||state.outfit; state.sources=p.sources||[]; state.researchSkipped=!!p.researchSkipped;
   state.script=p.script||null; state.scriptApproved=!!p.scriptApproved; state.scenes=p.scenes||[]; state.thumbBaseUrl=p.thumbBaseUrl||null;
   state.projectId=p.id; state.projectName=p.name||"";
   $("topicInput").value=state.topic; $("excludeInput").value=state.exclude; $("outfitInput").value=state.outfit;
@@ -1197,18 +1221,23 @@ function loadProject(id){
   document.getElementById("sec-topic").scrollIntoView({behavior:"smooth"});
 }
 function newProject(){
-  state = {topic:"", exclude:"", ideas:[], selectedIdea:null, ideaConfirmed:false, durationMin:5, outfit:"wearing a navy hoodie and grey jeans", sources:[], researchSkipped:false, script:null, scriptApproved:false, scenes:[], thumbBaseUrl:null, projectId:null, projectName:"", running:false, stopRequested:false};
+  state = {topic:"", exclude:"", ideas:[], selectedIdea:null, ideaConfirmed:false, durationMin:5, videoModel:"both", outfit:"wearing a navy hoodie and grey jeans", sources:[], researchSkipped:false, script:null, scriptApproved:false, scenes:[], thumbBaseUrl:null, projectId:null, projectName:"", running:false, stopRequested:false};
   ["topic","ideas","duration","research","script","scenes","images","voice","files","thumb","publish"].forEach(s=>setStep(s,"waiting"));
-  $("topicInput").value=""; $("excludeInput").value=""; $("outfitInput").value=state.outfit;
+  $("topicInput").value=""; $("excludeInput").value=""; $("outfitInput").value=state.outfit; syncVideoModelPicker();
   $("ideasGrid").innerHTML=""; $("selectedIdeaBox").innerHTML=""; $("sourcesList").innerHTML=""; $("scriptOut").innerHTML=""; $("scriptMeta").innerHTML=""; $("gallery").innerHTML=""; $("voiceList").innerHTML=""; $("publishOut").innerHTML="";
   $("btnConfirmIdea").disabled=true; $("btnApproveScript").disabled=true; $("btnContinueNoApprove").disabled=true; $("btnDownloadScenesJson").disabled=true; $("btnDownloadThumb").disabled=true;
   ["topicStatus","ideasStatus","researchStatus","scriptStatus","scenesStatus","imagesStatus","filesStatus","thumbStatus","connStatus"].forEach(id=>setStatus(id,""));
   setProgress(0,0,""); renderIdeas(); renderDurInfo(); renderSources(); renderScenesTable(); renderVoiceList(); renderPublish();
   localStorage.removeItem(LS_CURRENT);
 }
+function syncVideoModelPicker(){
+  const el = $("videoModelSelect");
+  if(el) el.value = state.videoModel || "both";
+}
 function updateFileButtons(){
   const has = state.scenes.length>0;
-  ["btnDownloadAss","btnDownloadFfmpeg","btnDownloadWan","btnDownloadScriptTxt","btnExportVoice","btnExportVoiceAll"].forEach(id=>{ const el=$(id); if(el) el.disabled=!has; });
+  ["btnDownloadAss","btnDownloadFfmpeg","btnDownloadWan","btnDownloadLtx","btnDownloadVideoPrompts","btnDownloadScriptTxt","btnExportVoice","btnExportVoiceAll"].forEach(id=>{ const el=$(id); if(el) el.disabled=!has; });
+  syncVideoModelPicker();
 }
 
 /* ---------- Pipeline steps ---------- */
@@ -1368,7 +1397,8 @@ async function runScenesStep(){
           sfx: sc.sfx || null,
           subtitle_text: sc.subtitle_text || sc.voiceover_text || "",
           imgUrl: null, imgStatus: "waiting",
-          wanPrompt: "Animate this image into a short video clip: " + (sc.voiceover_text||"") + " — subtle camera movement, the stickman moves naturally, keep the character and outfit identical, 16:9, hand-drawn style, cinematic lighting."
+          wanPrompt: "Animate this image into a short video clip: " + (sc.voiceover_text||"") + " — subtle camera movement, the stickman moves naturally, keep the character and outfit identical, 16:9, hand-drawn style, cinematic lighting.",
+          ltxPrompt: makeLtxPrompt(sc)
         });
       });
       state.scenes = allScenes.slice();
@@ -1493,7 +1523,7 @@ function buildFfmpegScript(){
   const lines = [];
   lines.push("#!/bin/bash");
   lines.push("# MindWhy Auto Studio — montage script");
-  lines.push("# Folder must contain: scene-01.mp4 ... scene-"+pad(n)+".mp4  (Wan 2.1 clips)");
+  lines.push("# Folder must contain: scene-01.mp4 ... scene-"+pad(n)+".mp4  (Wan 2.1 or LTX-Video clips)");
   lines.push("#                     voice-01.mp3 ... voice-"+pad(n)+".mp3  (TTSMaker Christ, voice 2599)");
   lines.push("#                     subtitles.ass (generated by the app)");
   lines.push("# Output: mindwhy-final-1080p.mp4 (1080p, subtitles burned, loudnorm ~-16.5 LUFS)");
@@ -1520,6 +1550,25 @@ function buildWanPrompts(){
     + "Motion prompt: "+sc.wanPrompt+"\n"
     + "Voiceover: "+(sc.voiceover_text||"")+"\n"
   ).join("\n");
+}
+function makeLtxPrompt(sc){
+  // LTX-Video works best with short, simple, clear motion descriptions.
+  return "LTX-Video image-to-video, "+(sc.est_duration_s||7)+" seconds: " + (sc.voiceover_text||"") + " — simple clear motion, the stickman moves gently, subtle camera move, keep the character and outfit identical, 16:9, hand-drawn style.";
+}
+function buildLtxPrompts(){
+  return state.scenes.map(sc=>
+    "=== Scene "+pad(sc.scene_no)+" ("+(sc.est_duration_s||7)+"s) ===\n"
+    + "Image: scene-"+pad(sc.scene_no)+".png (generated by the app)\n"
+    + "Motion prompt: "+(sc.ltxPrompt || makeLtxPrompt(sc))+"\n"
+    + "Voiceover: "+(sc.voiceover_text||"")+"\n"
+  ).join("\n");
+}
+function buildVideoPrompts(){
+  const m = state.videoModel || "both";
+  let out = "# MindWhy Auto Studio — image-to-video prompts\n# Model: " + (m==="wan" ? "Wan 2.1" : m==="ltx" ? "LTX-Video" : "Wan 2.1 + LTX-Video (both)") + "\n\n";
+  if(m==="wan" || m==="both") out += "===== Wan 2.1 =====\n\n" + buildWanPrompts() + "\n";
+  if(m==="ltx" || m==="both") out += "===== LTX-Video =====\n\n" + buildLtxPrompts() + "\n";
+  return out;
 }
 
 /* ---------- Thumbnail ---------- */
@@ -1723,6 +1772,9 @@ function wire(){
   $("btnDownloadAss").addEventListener("click", ()=>{ download("subtitles.ass", buildASS(), "text/plain;charset=utf-8"); setStep("files","done"); });
   $("btnDownloadFfmpeg").addEventListener("click", ()=>{ download("ffmpeg-montage.sh", buildFfmpegScript(), "text/plain;charset=utf-8"); setStep("files","done"); });
   $("btnDownloadWan").addEventListener("click", ()=>{ download("wan-prompts.txt", buildWanPrompts(), "text/plain;charset=utf-8"); setStep("files","done"); });
+  $("btnDownloadLtx").addEventListener("click", ()=>{ download("ltx-prompts.txt", buildLtxPrompts(), "text/plain;charset=utf-8"); setStep("files","done"); });
+  $("btnDownloadVideoPrompts").addEventListener("click", ()=>{ download("video-prompts.txt", buildVideoPrompts(), "text/plain;charset=utf-8"); setStep("files","done"); });
+  $("videoModelSelect").addEventListener("change", ()=>{ state.videoModel = $("videoModelSelect").value || "both"; autosave(); });
   $("btnDownloadScriptTxt").addEventListener("click", ()=>{ if(state.script) download("script.txt", state.script.script_text||"", "text/plain;charset=utf-8"); });
   $("btnGenThumb").addEventListener("click", genThumbnail);
   $("btnDownloadThumb").addEventListener("click", ()=>{
@@ -1767,7 +1819,7 @@ function init(){
 }
 function loadProjectFromData(p){
   state.topic=p.topic||""; state.exclude=p.exclude||""; state.ideas=p.ideas||[]; state.selectedIdea=p.selectedIdea||null; state.ideaConfirmed=!!p.ideaConfirmed;
-  state.durationMin=p.durationMin||5; state.outfit=p.outfit||state.outfit; state.sources=p.sources||[]; state.researchSkipped=!!p.researchSkipped;
+  state.videoModel=p.videoModel||"both"; state.durationMin=p.durationMin||5; state.outfit=p.outfit||state.outfit; state.sources=p.sources||[]; state.researchSkipped=!!p.researchSkipped;
   state.script=p.script||null; state.scriptApproved=!!p.scriptApproved; state.scenes=p.scenes||[]; state.thumbBaseUrl=p.thumbBaseUrl||null;
   $("topicInput").value=state.topic; $("excludeInput").value=state.exclude; $("outfitInput").value=state.outfit;
   if(state.topic) setStep("topic","done");

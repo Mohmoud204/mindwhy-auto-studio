@@ -14,13 +14,17 @@ Live demo of the same pattern: the Flash agent (single `index.html`, GitHub + Ve
 4. **Run everything** — automatic, in order, each step with live status (waiting / running / done / failed):
    - **a. Research** — real sources via CORS-open APIs: Wikipedia search + summary REST API and DuckDuckGo Instant Answer. Sources are listed, editable, addable, removable. If none are found the app says so plainly and lets the user paste sources manually. **Sources are never invented.**
    - **b. Script** — LLM (Prompt 2 from the prompt pack): full American English script + title + description (with verbatim sources) + 15 tags + thumbnail question + 3 Shorts. *(Approval gate 2 — scenes wait for the «اعتمد السكريبت» button.)*
-   - **c. Scenes** — LLM (Prompt 3) in batches (one script section per request, max 10 scenes per request): exact voiceover slices, image prompt with character/outfit lock, duration, SFX, subtitle text — plus a Wan 2.1 image-to-video prompt per scene.
+   - **c. Scenes** — LLM (Prompt 3) in batches (one script section per request, max 10 scenes per request): exact voiceover slices, image prompt with character/outfit lock, duration, SFX, subtitle text — plus a Wan 2.1 and an LTX-Video image-to-video prompt per scene.
    - **d. Images** — one 1280×720 image per scene via Pollinations (Flux), batches of 10 with a 5s gap, per-image retry.
    - **e. Voiceover** — per-scene numbered text files (`scene-01.txt`…) ready to paste into **TTSMaker, Christ voice 2599 (US male)**. Optional in-browser preview via `speechSynthesis`, clearly labelled "preview only — NOT Christ".
-   - **f. Subtitles + montage files** — downloadable `subtitles.ass` (white text, thick black outline, bottom safe area, max 2 lines) and `ffmpeg-montage.sh` (concat + subtitle burn-in + loudnorm −16.5 LUFS) and `wan-prompts.txt`.
+   - **f. Subtitles + montage files** — downloadable `subtitles.ass` (white text, thick black outline, bottom safe area, max 2 lines) and `ffmpeg-montage.sh` (concat + subtitle burn-in + loudnorm −16.5 LUFS) and `wan-prompts.txt`, `ltx-prompts.txt`, plus the combined `video-prompts.txt` (model picker: Wan 2.1 / LTX-Video / Both, default Both).
    - **g. Thumbnail** — Pollinations base image, then the video's question drawn on it with canvas (bold white, thick black outline, bottom-center), downloadable as 1280×720 PNG.
    - **h. Publishing package** — title, description, tags, thumbnail question, 3 Shorts, pinned-comment text for Shorts — each with a copy button — plus a manual YouTube Studio upload checklist (Sat / Tue / Thu schedule).
 5. **Projects** — every run is saved in `localStorage` (topic, idea, duration, script, scenes, statuses) with resume; past projects listed in the sidebar; export `scenes.json` + `script.txt`.
+
+## Video models — Wan 2.1 and LTX-Video
+
+The app generates per-scene image-to-video prompts for **both** models: `wan-prompts.txt` (Wan 2.1), `ltx-prompts.txt` (LTX-Video, phrased with short simple motion descriptions — LTX works best with simple, clear motion), and the combined `video-prompts.txt` (both sections, or only the model picked in the picker). **Wan 2.1:** stronger motion quality and finer detail, but needs a bigger GPU and more time. **LTX-Video:** faster and lighter, great for quick batches. GPU note: small models (Wan 2.1 1.3B and small LTX variants) run on free Colab T4; the big 13B/14B models need a bigger GPU like Kaggle P100.
 
 ## LLM engine (free, no key required)
 
@@ -46,7 +50,7 @@ If a free model hits its rate or quota limit (HTTP 429 or a rate-limit message),
 - **No in-browser video rendering** — the app gives scene images + voiceover text + subtitles + the ffmpeg script; the real video is rendered with ffmpeg.
 - **No Christ voice inside the app** — the real Christ voice comes from TTSMaker with the exported per-scene text.
 - **No direct YouTube upload** — upload stays manual in YouTube Studio (checklist provided).
-- **No AI video generation inside the app** (provider 403 region block) — instead each scene gets a Wan 2.1 image-to-video prompt ready to paste into ComfyUI/Colab.
+- **No AI video generation inside the app** (provider 403 region block) — instead each scene gets a Wan 2.1 and an LTX-Video image-to-video prompt ready to paste into ComfyUI/Colab.
 - **No passwords, no fake uploads, no invented sources.**
 - **No paid models** — free providers only; on rate limits the app falls back to another free model or tells you to wait.
 
