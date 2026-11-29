@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindWhy Auto Studio — ستوديو الأتمتة المجاني</title>
+<style>
+:root{
+  --bg:#0f0f0f; --panel:#141414; --panel2:#1a1a1a; --panel3:#202020;
+  --border:#262626; --border2:#333333;
+  --text:#e8e8e8; --muted:#9a9a9a; --muted2:#6e6e6e;
+  --accent:#D97757; --accent-hover:#c96a4b; --accent-soft:rgba(217,119,87,.14);
+  --green:#4caf7d; --red:#e5534b; --amber:#e0a63f; --blue:#5b9bd5;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Arabic",Tahoma,Arial,sans-serif; font-size:15px; line-height:1.6; display:flex; min-height:100vh}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3{line-height:1.35}
+button{font-family:inherit; cursor:pointer}
+input,textarea,select{font-family:inherit; font-size:14px; color:var(--text); background:var(--panel2); border:1px solid var(--border2); border-radius:8px; padding:10px 12px; width:100%}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent); outline-offset:0; border-color:var(--accent)}
+textarea{resize:vertical; min-height:90px}
+label{display:block; font-size:13px; color:var(--muted); margin-bottom:6px}
+::-webkit-scrollbar{width:10px; height:10px}
+::-webkit-scrollbar-thumb{background:#333; border-radius:5px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- Sidebar ---------- */
+.sidebar{width:288px; flex-shrink:0; background:var(--panel); border-inline-end:1px solid var(--border); height:100vh; position:sticky; top:0; display:flex; flex-direction:column; overflow-y:auto}
+.brand{padding:20px 18px 14px; border-bottom:1px solid var(--border)}
+.brand .logo{font-size:26px; font-weight:800; color:var(--accent)}
+.brand .logo small{font-size:13px; color:var(--muted); font-weight:400; display:block; margin-top:2px}
+.side-sec{padding:14px 18px; border-bottom:1px solid var(--border)}
+.side-sec h3{font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted2); margin-bottom:10px}
+.step-item{display:flex; align-items:center; gap:10px; padding:7px 8px; border-radius:8px; cursor:pointer; font-size:14px}
+.step-item:hover{background:var(--panel2)}
+.step-item .num{width:22px; height:22px; border-radius:50%; background:var(--panel3); border:1px solid var(--border2); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted); flex-shrink:0}
+.step-item .dot{width:9px; height:9px; border-radius:50%; background:#555; flex-shrink:0; margin-inline-start:auto}
+.step-item[data-status="running"] .dot{background:var(--amber); animation:pulse 1s infinite}
+.step-item[data-status="done"] .dot{background:var(--green)}
+.step-item[data-status="failed"] .dot{background:var(--red)}
+.step-item[data-status="waiting-approval"] .dot{background:var(--blue); animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.project-item{display:flex; align-items:center; gap:8px; padding:8px; border-radius:8px; cursor:pointer; font-size:13px}
+.project-item:hover{background:var(--panel2)}
+.project-item .pname{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.project-item .del{color:var(--muted2); background:none; border:none; font-size:15px; padding:0 4px}
+.project-item .del:hover{color:var(--red)}
+.empty-note{font-size:13px; color:var(--muted2)}
+.side-foot{margin-top:auto; padding:14px 18px; font-size:12px; color:var(--muted2); border-top:1px solid var(--border)}
+
+/* ---------- Main ---------- */
+.main{flex:1; min-width:0; display:flex; flex-direction:column}
+.topbar{position:sticky; top:0; z-index:50; background:rgba(15,15,15,.92); backdrop-filter:blur(6px); border-bottom:1px solid var(--border); padding:12px 22px; display:flex; align-items:center; gap:10px}
+.topbar h1{font-size:17px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.topbar h1 span{color:var(--accent)}
+.content{padding:22px; max-width:1060px; width:100%; margin:0 auto}
+.hero{background:linear-gradient(135deg,var(--panel2),var(--panel)); border:1px solid var(--border); border-radius:14px; padding:26px 24px; margin-bottom:20px}
+.hero h2{font-size:24px; margin-bottom:8px}
+.hero h2 span{color:var(--accent)}
+.hero p{color:var(--muted); max-width:760px}
+.hero .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+.chip{background:var(--panel3); border:1px solid var(--border2); border-radius:20px; padding:5px 12px; font-size:12.5px; color:var(--muted)}
+
+section.panel{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px 22px; margin-bottom:18px}
+section.panel h2{font-size:18px; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+section.panel h2 .step-no{width:26px; height:26px; border-radius:50%; background:var(--accent-soft); color:var(--accent); display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:700}
+section.panel .desc{color:var(--muted); font-size:13.5px; margin:6px 0 14px}
+.badge{font-size:11.5px; padding:3px 10px; border-radius:20px; background:var(--panel3); color:var(--muted); border:1px solid var(--border2); white-space:nowrap}
+.badge[data-status="running"]{color:var(--amber); border-color:var(--amber)}
+.badge[data-status="done"]{color:var(--green); border-color:var(--green)}
+.badge[data-status="failed"]{color:var(--red); border-color:var(--red)}
+.badge[data-status="waiting-approval"]{color:var(--blue); border-color:var(--blue)}
+
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; background:var(--accent); color:#fff; border:none; border-radius:9px; padding:11px 20px; font-size:14.5px; font-weight:600}
+.btn:hover{background:var(--accent-hover)}
+.btn:disabled{opacity:.45; cursor:not-allowed}
+.btn.ghost{background:var(--panel3); color:var(--text); border:1px solid var(--border2)}
+.btn.ghost:hover{background:#2a2a2a}
+.btn.small{padding:7px 12px; font-size:13px; border-radius:7px}
+.btn.danger{background:transparent; color:var(--red); border:1px solid var(--red)}
+.btnrow{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; align-items:center}
+.field{margin-bottom:12px}
+.field-row{display:flex; gap:12px; flex-wrap:wrap}
+.field-row .field{flex:1; min-width:180px}
+.hint{font-size:12.5px; color:var(--muted2); margin-top:6px}
+.warnbox{background:rgba(224,166,63,.08); border:1px solid rgba(224,166,63,.4); border-radius:10px; padding:12px 14px; font-size:13.5px; color:#e8c87a; margin-top:12px}
+.errbox{background:rgba(229,83,75,.08); border:1px solid rgba(229,83,75,.4); border-radius:10px; padding:12px 14px; font-size:13.5px; color:#f0a49f; margin-top:12px; white-space:pre-wrap; word-break:break-word}
+.okbox{background:rgba(76,175,125,.08); border:1px solid rgba(76,175,125,.4); border-radius:10px; padding:12px 14px; font-size:13.5px; color:#9fd8b8; margin-top:12px}
+.infobox{background:var(--panel2); border:1px solid var(--border2); border-radius:10px; padding:12px 14px; font-size:13.5px; color:var(--muted); margin-top:12px}
+.status-line{font-size:13px; color:var(--muted); margin-top:10px; min-height:20px}
+.status-line b{color:var(--text)}
+.logbox{background:#0a0a0a; border:1px solid var(--border); border-radius:10px; padding:12px 14px; font-size:12.5px; font-family:ui-monospace,Menlo,Consolas,monospace; color:#bdbdbd; max-height:220px; overflow-y:auto; white-space:pre-wrap; word-break:break-word; margin-top:12px; direction:ltr; text-align:left}
+.logbox .t-ok{color:#7bc8a4}.logbox .t-err{color:#f0a49f}.logbox .t-run{color:#e8c87a}
+
+/* ideas */
+.ideas-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; margin-top:12px}
+.idea-card{background:var(--panel2); border:1px solid var(--border2); border-radius:12px; padding:14px 16px; cursor:pointer; transition:border-color .15s}
+.idea-card:hover{border-color:var(--accent)}
+.idea-card.selected{border-color:var(--accent); background:var(--accent-soft); box-shadow:0 0 0 1px var(--accent)}
+.idea-card h3{font-size:15px; margin-bottom:6px; color:var(--text)}
+.idea-card .hook{font-size:13px; color:var(--accent); margin-bottom:8px}
+.idea-card p{font-size:13px; color:var(--muted)}
+.idea-card .mech{font-size:12.5px; color:var(--muted2); margin-top:8px}
+.idea-card .mech b{color:var(--muted)}
+
+/* duration */
+.dur-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; margin-top:6px}
+.dur-card{background:var(--panel2); border:1px solid var(--border2); border-radius:12px; padding:14px 10px; text-align:center; cursor:pointer}
+.dur-card:hover{border-color:var(--accent)}
+.dur-card.selected{border-color:var(--accent); background:var(--accent-soft)}
+.dur-card .big{font-size:22px; font-weight:800}
+.dur-card .sub{font-size:12px; color:var(--muted)}
+
+/* sources */
+.src-item{background:var(--panel2); border:1px solid var(--border2); border-radius:10px; padding:10px 12px; margin-bottom:8px; display:flex; gap:10px; align-items:flex-start}
+.src-item input[type=checkbox]{width:18px; height:18px; margin-top:3px; accent-color:var(--accent); flex-shrink:0}
+.src-item .src-body{flex:1; min-width:0}
+.src-item .src-title{font-size:13.5px; font-weight:600; word-break:break-word}
+.src-item .src-url{font-size:12px; color:var(--accent); word-break:break-all; direction:ltr; text-align:right}
+.src-item .src-snip{font-size:12.5px; color:var(--muted); margin-top:4px}
+.src-item .src-del{background:none; border:none; color:var(--muted2); font-size:16px; padding:2px 6px}
+.src-item .src-del:hover{color:var(--red)}
+
+/* script */
+.script-out{background:#0d0d0d; border:1px solid var(--border); border-radius:10px; padding:16px 18px; margin-top:12px; white-space:pre-wrap; word-break:break-word; font-size:14.5px; line-height:1.8; direction:ltr; text-align:left; max-height:420px; overflow-y:auto}
+.script-out h4{color:var(--accent); margin:14px 0 4px}
+.meta-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-top:12px}
+.meta-box{background:var(--panel2); border:1px solid var(--border2); border-radius:10px; padding:12px 14px}
+.meta-box h4{font-size:12.5px; color:var(--muted); margin-bottom:6px}
+.meta-box .val{font-size:13.5px; word-break:break-word; direction:ltr; text-align:left; white-space:pre-wrap}
+
+/* scenes table */
+.tbl-wrap{overflow-x:auto; margin-top:12px}
+table{width:100%; border-collapse:collapse; font-size:13px}
+th,td{border-bottom:1px solid var(--border); padding:9px 10px; text-align:start; vertical-align:top}
+th{color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; white-space:nowrap}
+td .en{direction:ltr; text-align:left}
+.st{font-size:11.5px; padding:2px 9px; border-radius:20px; white-space:nowrap}
+.st-wait{background:var(--panel3); color:var(--muted)}
+.st-run{background:rgba(224,166,63,.15); color:var(--amber)}
+.st-ok{background:rgba(76,175,125,.15); color:var(--green)}
+.st-err{background:rgba(229,83,75,.15); color:var(--red)}
+.scene-img{width:120px; height:68px; object-fit:cover; border-radius:6px; border:1px solid var(--border2); display:block}
+.scene-img-ph{width:120px; height:68px; border-radius:6px; border:1px dashed var(--border2); display:flex; align-items:center; justify-content:center; color:var(--muted2); font-size:11px}
+
+/* gallery */
+.gallery{display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; margin-top:12px}
+.g-item{background:var(--panel2); border:1px solid var(--border2); border-radius:10px; overflow:hidden}
+.g-item img{width:100%; aspect-ratio:16/9; object-fit:cover; display:block}
+.g-item .g-cap{padding:8px 10px; font-size:12px; color:var(--muted); display:flex; justify-content:space-between; gap:6px; align-items:center}
+
+/* publish */
+.copy-row{display:flex; gap:8px; align-items:flex-start; margin-bottom:10px}
+.copy-row .val{flex:1; background:var(--panel2); border:1px solid var(--border2); border-radius:8px; padding:10px 12px; font-size:13.5px; white-space:pre-wrap; word-break:break-word; direction:ltr; text-align:left}
+.checklist{list-style:none; margin-top:8px}
+.checklist li{padding:7px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--muted); display:flex; gap:10px}
+.checklist li:last-child{border-bottom:none}
+.checklist li::before{content:"☐"; color:var(--accent); font-size:15px}
+.shorts-card{background:var(--panel2); border:1px solid var(--border2); border-radius:10px; padding:12px 14px; margin-bottom:10px}
+.shorts-card h4{font-size:14px; margin-bottom:4px}
+.shorts-card p{font-size:13px; color:var(--muted)}
+
+/* run bar */
+.runbar{position:sticky; bottom:0; z-index:40; background:rgba(20,20,20,.96); backdrop-filter:blur(6px); border-top:1px solid var(--border); padding:14px 22px; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.runbar .prog{flex:1; min-width:200px}
+.progress{height:8px; background:var(--panel3); border-radius:5px; overflow:hidden}
+.progress > div{height:100%; background:var(--accent); width:0%; transition:width .4s}
+.runbar .prog-text{font-size:12.5px; color:var(--muted); margin-top:5px}
+
+.limits{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:6px}
+.limits .can,.limits .cant{border-radius:10px; padding:14px 16px; font-size:13.5px}
+.limits .can{background:rgba(76,175,125,.07); border:1px solid rgba(76,175,125,.35)}
+.limits .cant{background:rgba(229,83,75,.06); border:1px solid rgba(229,83,75,.3)}
+.limits h4{margin-bottom:8px}
+.limits ul{list-style:none}
+.limits li{padding:3px 0; color:var(--muted)}
+.limits li::before{content:"• "; color:var(--accent)}
+footer{padding:18px 22px 30px; text-align:center; color:var(--muted2); font-size:12.5px}
+
+@media (max-width:900px){
+  body{flex-direction:column}
+  .sidebar{width:100%; height:auto; position:static; border-inline-end:none; border-bottom:1px solid var(--border)}
+  .limits{grid-template-columns:1fr}
+  .content{padding:16px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ SIDEBAR ============ -->
+<aside class="sidebar">
+  <div class="brand">
+    <div class="logo">🧠 MindWhy <span style="color:var(--accent)">Auto Studio</span>
+      <small data-i18n="brandSub">ستوديو أتمتة مجاني — من الفكرة للنشر</small>
+    </div>
+  </div>
+
+  <div class="side-sec">
+    <h3 data-i18n="pipeline">خط الإنتاج</h3>
+    <div id="stepList"></div>
+  </div>
+
+  <div class="side-sec">
+    <h3 data-i18n="projects">المشاريع المحفوظة</h3>
+    <div id="projectList"><div class="empty-note" data-i18n="noProjects">لا توجد مشاريع بعد — أول مشروع يتحفظ هنا.</div></div>
+    <div class="btnrow">
+      <button class="btn ghost small" id="btnSaveProject" data-i18n="saveProject">💾 حفظ المشروع الحالي</button>
+      <button class="btn ghost small" id="btnNewProject" data-i18n="newProject">＋ مشروع جديد</button>
+    </div>
+  </div>
+
+  <div class="side-sec">
+    <h3 data-i18n="quickLinks">روابط سريعة</h3>
+    <div style="display:flex;flex-direction:column;gap:6px;font-size:13.5px">
+      <a href="https://studio.youtube.com" target="_blank" rel="noopener">▶ YouTube Studio</a>
+      <a href="https://ttsmaker.com" target="_blank" rel="noopener">🔊 TTSMaker — صوت Christ (2599)</a>
+      <a href="https://github.com" target="_blank" rel="noopener">🐙 GitHub</a>
+      <a href="https://vercel.com" target="_blank" rel="noopener">▲ Vercel</a>
+    </div>
+  </div>
+
+  <div class="side-foot">
+    <span data-i18n="sideFoot">مجاني بالكامل — بدون بطاقة، بدون سيرفر. كل شيء يعمل في متصفحك.</span>
+  </div>
+</aside>
+
+<!-- ============ MAIN ============ -->
+<div class="main">
+  <div class="topbar">
+    <h1>🧠 MindWhy <span>Auto Studio</span></h1>
+    <button class="btn ghost small" id="btnLang">EN 🌐</button>
+    <button class="btn ghost small" id="btnGoSettings" data-i18n="settings">⚙️ الإعدادات</button>
+  </div>
+
+  <div class="content">
+    <div class="hero">
+      <h2 data-i18n="heroTitle">اختار الموضوع والفكرة والمدة — <span>والباقي علينا.</span></h2>
+      <p data-i18n="heroText">MindWhy Auto Studio يأخذ موضوعك، يولّد 10 أفكار، يبحث بمصادر حقيقية، يكتب السكريبت، يقسّم المشاهد، يولّد الصور، ويجهّز الصوت والترجمة والمونتاج والمصغّرة وباكدج النشر — كل ده مجاني، من متصفحك، من غير n8n ومن غير سيرفر.</p>
+      <div class="chips">
+        <span class="chip">🇺🇸 American English</span>
+        <span class="chip">🎙️ Christ — TTSMaker 2599</span>
+        <span class="chip">🖼️ Pollinations Flux</span>
+        <span class="chip">📅 Sat / Tue / Thu</span>
+        <span class="chip">💰 $0 — Free</span>
+      </div>
+    </div>
+
+    <!-- HONEST LIMITS -->
+    <section class="panel" id="sec-limits">
+      <h2 data-i18n="limitsTitle">ماذا يستطيع هذا التطبيق — وماذا لا يستطيع؟</h2>
+      <div class="limits">
+        <div class="can">
+          <h4 data-i18n="canTitle">✅ يستطيع</h4>
+          <ul>
+            <li data-i18n="can1">توليد 10 أفكار + سكريبت كامل + تقسيم مشاهد (LLM مجاني)</li>
+            <li data-i18n="can2">بحث بمصادر حقيقية (ويكيبيديا + DuckDuckGo) تُحفظ في الوصف</li>
+            <li data-i18n="can3">توليد صورة لكل مشهد + مصغّرة بالسؤال</li>
+            <li data-i18n="can4">تصدير نص التعليق الصوتي لكل مشهد جاهز لـ TTSMaker</li>
+            <li data-i18n="can5">ملف ترجمة .ass + سكريبت مونتاج ffmpeg + برومبتات Wan 2.1</li>
+            <li data-i18n="can6">باكدج نشر كامل: عنوان + وصف + تاجز + شورتس + تعليق مثبّت</li>
+          </ul>
+        </div>
+        <div class="cant">
+          <h4 data-i18n="cantTitle">❌ لا يستطيع</h4>
+          <ul>
+            <li data-i18n="cant1">لا يوجد مونتاج فيديو داخل المتصفح — التطبيق يجهّز الملفات وأنت تركّبها بـ ffmpeg</li>
+            <li data-i18n="cant2">لا يوجد صوت Christ داخل التطبيق — الصوت الحقيقي من TTSMaker بالنص المُصدَّر</li>
+            <li data-i18n="cant3">لا يوجد رفع مباشر على يوتيوب — الرفع يدوي من YouTube Studio</li>
+            <li data-i18n="cant4">لا يوجد توليد فيديو AI داخل التطبيق (حظر 403 إقليمي) — بدلاً منه برومبت Wan 2.1 جاهز لكل مشهد</li>
+            <li data-i18n="cant5">لا يخترع مصادر أبداً — لو لم يجد مصادر حقيقية يقول لك بصراحة</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 1: TOPIC -->
+    <section class="panel" id="sec-topic">
+      <h2><span class="step-no">1</span> <span data-i18n="topicTitle">الموضوع</span> <span class="badge" id="badge-topic" data-status="waiting">⏳ بانتظار</span></h2>
+      <p class="desc" data-i18n="topicDesc">اكتب موضوع الفيديو أو فئة عامة — مثلاً "psychology of memory" أو "why we procrastinate".</p>
+      <div class="field">
+        <label for="topicInput" data-i18n="topicLabel">الموضوع / الفئة</label>
+        <input id="topicInput" type="text" placeholder="e.g. everyday psychology — why the brain does what it does">
+      </div>
+      <div class="field">
+        <label data-i18n="quickTopics">مواضيع جاهزة — دوس لواحد:</label>
+        <div class="btnrow" style="margin-top:0">
+          <button class="btn ghost small quick-topic" data-topic="why the brain remembers embarrassing moments">😳 embarrassing memories</button>
+          <button class="btn ghost small quick-topic" data-topic="why we feel empty after achieving a goal">🏆 empty after success</button>
+          <button class="btn ghost small quick-topic" data-topic="why we feel behind in life even when doing fine">⏳ feeling behind in life</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="excludeInput" data-i18n="excludeLabel">مواضيع مستخدَمة من قبل (اختياري — لن تتكرر)</label>
+        <input id="excludeInput" type="text" placeholder="e.g. Your Brain Lies to You — procrastination">
+      </div>
+      <div class="btnrow">
+        <button class="btn" id="btnGenIdeas" data-i18n="genIdeas">💡 توليد 10 أفكار</button>
+      </div>
+      <div class="status-line" id="topicStatus"></div>
+    </section>
+
+    <!-- STEP 2: IDEAS -->
+    <section class="panel" id="sec-ideas">
+      <h2><span class="step-no">2</span> <span data-i18n="ideasTitle">الأفكار — اختار واحدة</span> <span class="badge" id="badge-ideas" data-status="waiting">⏳ بانتظار</span></h2>
+      <p class="desc" data-i18n="ideasDesc">10 أفكار من النموذج. دوس على الفكرة اللي تعجبك، وبعدين أكّد الاختيار. دي نقطة الموافقة الأولى — ولا حاجة بتكمل من غير اختيارك.</p>
+      <div class="ideas-grid" id="ideasGrid"></div>
+      <div class="status-line" id="ideasStatus"></div>
+      <div class="btnrow">
+        <button class="btn" id="btnConfirmIdea" disabled data-i18n="confirmIdea">✅ اختيار هذه الفكرة</button>
+        <button class="btn ghost" id="btnRegenIdeas" data-i18n="regenIdeas">🔄 توليد 10 أفكار جديدة</button>
+      </div>
+      <div id="selectedIdeaBox"></div>
+    </section>
+
+    <!-- STEP 3: DURATION -->
+    <section class="panel" id="sec-duration">
+      <h2><span class="step-no">3</span> <span data-i18n="durTitle">المدة</span> <span class="badge" id="badge-duration" data-status="waiting">⏳ بانتظار</span></h2>
+      <p class="desc" data-i18n="durDesc">اختار مدة الفيديو. الهوك مشهد مستقل خارج المدة المستهدفة. المدة النهائية تتبع التعليق الصوتي.</p>
+      <div class="dur-grid" id="durGrid">
+        <div class="dur-card" data-min="1"><div class="big">1</div><div class="sub" data-i18n="min1">دقيقة — Short</div></div>
+        <div class="dur-card" data-min="3"><div class="big">3</div><div class="sub" data-i18n="min3">دقائق</div></div>
+        <div class="dur-card selected" data-min="5"><div class="big">5</div><div class="sub" data-i18n="min5">دقائق — الافتراضي</div></div>
+        <div class="dur-card" data-min="10"><div class="big">10</div><div class="sub" data-i18n="min10">دقائق — طويل</div></div>
+      </div>
+      <div class="infobox" id="durInfo"></div>
+      <div class="field" style="margin-top:14px">
+        <label for="outfitInput" data-i18n="outfitLabel">لبس الشخصية في هذا الفيديو (يتقفل ويتكرر حرفياً في كل مشهد)</label>
+        <input id="outfitInput" type="text" value="wearing a navy hoodie and grey jeans" dir="ltr" style="text-align:left">
+        <div class="hint" data-i18n="outfitHint">مثال: wearing a red scarf and black jacket — أو: a Roman toga — حسب موضوع الفيديو.</div>
+      </div>
+      <div class="btnrow">
+        <button class="btn ghost" id="btnConfirmDuration" data-i18n="confirmDuration">✅ تأكيد المدة واللبس</button>
+      </div>
+    </section>
+
+    <!-- RUN BAR -->
+    <div class="runbar" id="runbar">
+      <button class="btn" id="btnRunAll" style="padding:13px 26px;font-size:15.5px">▶ <span data-i18n="runAll">شغّل كل شيء</span></button>
+      <button class="btn ghost" id="btnStop" disabled data-i18n="stop">⏹ إيقاف</button>
+      <div class="prog">
+        <div class="progress"><div id="progressFill"></div></div>
+        <div class="prog-text" id="progressText">—</div>
+      </div>
+    </div>
+
+    <!-- STEP 4a: RESEARCH -->
+    <section class="panel" id="sec-research">
+      <h2><span class="step-no">4</span> <span data-i18n="resTitle">البحث — مصادر حقيقية</span> <span class="badge" id="badge-research" data-status="waiting">⏳ بانتظار</span></h2>
+      <p class="desc" data-i18n="resDesc">مصادر حقيقية من ويكيبيديا وDuckDuckGo. المصادر المختارة بتتخزن وتتحط حرفياً في وصف الفيديو. لو مفيش مصادر، التطبيق بيقول لك بصراحة — ومفيش مصدر بيتخترع.</p>
+      <div class="btnrow" style="margin-top:0">
+        <button class="btn" id="btnRunResearch" data-i18n="runResearch">🔍 ابحث عن مصادر</button>
+        <button class="btn ghost" id="btnSkipResearch" data-i18n="skipResearch">⏭ تخطي البحث (هضيف مصادر يدوياً)</button>
+      </div>
+      <div id="sourcesList" style="margin-top:14px"></div>
+      <div class="field-row" style="margin-top:12px">
+        <div class="field"><label for="srcTitle" data-i18n="srcTitle">عنوان المصدر</label><input id="srcTitle" type="text" placeholder="e.g. Wikipedia — Memory"></div>
+        <div class="field"><label for="srcUrl" data-i18n="srcUrl">الرابط</label><input id="srcUrl" type="text" dir="ltr" style="text-align:left" placeholder="https://..."></div>
+      </div>
+      <div class="field">
+        <label for="srcSnippet" data-i18n="srcSnippet">مقتطف / ملخص (يُستخدم في السكريبت)</label>
+        <textarea id="srcSnippet" rows="2" placeholder="Short verbatim snippet or summary..."></textarea>
+      </div>
+      <div class="btnrow"><button class="btn ghost small" id="btnAddSource" data-i18n="addSource">＋ إضافة مصدر يدوياً</button></div>
+      <div class="status-line" id="researchStatus"></div>
+    </section>
+
+    <!-- STEP 4b: SCRIPT -->
+    <section class="panel" id="sec-script">
+      <h2><span class="step-no">5</span> <span data-i18n="scriptTitle">السكريبت + باكدج النشر</span> <span class="badge" id="badge-script" data-status="waiting">⏳ بانتظار</span></h2>
+      <p class="desc" data-i18n="scriptDesc">السكريبت كامل بالإنجليزية الأمريكية + العنوان والوصف بالمصادر والتاجز وسؤال المصغرة و3 شورتس. دي نقطة الموافقة التانية — المشاهد مش هتتقسّم إلا بعد اعتمادك.</p>
+      <div class="btnrow" style="margin-top:0">
+        <button class="btn" id="btnRunScript" data-i18n="runScript">✍️ اكتب السكريبت</button>
+        <button class="btn ghost" id="btnApproveScript" disabled data-i18n="approveScript">✅ اعتمد السكريبت</button>
+        <button class="btn ghost" id="btnContinueNoApprove" disabled data-i18n="continueNoApprove">⏭ متابعة بدون اعتماد</button>
+      </div>
+      <div class="status-line" id="scriptStatus"></div>
+      <div id="scriptOut"></div>
+      <div class="meta-grid" id="scriptMeta"></div>
+    </section>
+
+    <!-- STEP 4c: SCENES -->
+    <section class="panel" id="sec-scenes">
+      <h2><span class="step-no">6</span> <span data-i18n="scenesTitle">تقسيم المشاهد</span> <span class="badge" id="badge-scenes" data-status="waiting">⏳ بانتظار</span></h2>
+      <p class="desc" data-i18n="scenesDesc">السكريبت بيتقسّم لمشاهد — كل مشهد نص صوتي دقيق + وصف صورة بقفل الشخصية واللبس + برومبت Wan 2.1 لتحويل الصورة لفيديو. الطلبات بتتبعت على دفعات (كل قسم لوحده، بحد أقصى 10 مشاهد للطلب الواحد).</p>
+      <div class="btnrow" style="margin-top:0">
+        <button class="btn" id="btnRunScenes" data-i18n="runScenes">🎬 قسّم المشاهد</button>
+        <button class="btn ghost" id="btnDownloadScenesJson" disabled data-i18n="dlScenes">⬇ scenes.json</button>
+      </div>
+      <div class="status-line" id="scenesStatus"></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>#</th><th data-i18n="thVoice">النص الصوتي</th><th data-i18n="thImg">الصورة</th><th data-i18n="thDur">المدة</th><th data-i18n="thStatus">الحالة</th><th></th></tr></thead>
+        <tbody id="scenesBody"><tr><td colspan="6" style="color:var(--muted2)">—</td></tr></tbody>
+      </table></div>
+    </section>
+
+    <!-- STEP 4d: IMAGES -->
+    <section class="panel" id="sec-images">
+      <h2><span class="step-no">7</span> <span data-i18n="imgTitle">صور المشاهد</span> <span class="badge" id="badge-images" data-status="waiting">⏳ بانتظار</span></h2>
+      <p class="desc" data-i18n="imgDesc">صورة لكل مشهد عبر Pollinations (Flux) — 1280×720. دفعات من 10 صور، 5 ثواني بين الدفعات. الصورة الفاشلة ليها زر إعادة.</p>
+      <div class="btnrow" style="margin-top:0">
+        <button class="btn" id="btnRunImages" data-i18n="runImages">🖼️ ولّد صور المشاهد</button>
+        <button class="btn ghost" id="btnRetryFailedImages" data-i18n="retryFailed">🔄 إعادة المحاولة للفاشلة</button>
+      </div>
+      <div class="status-line" id="imagesStatus"></div>
+      <div class="gallery" id="gallery"></div>
+    </section>
+
+    <!-- STEP 4e: VOICEOVER -->
+    <section class="panel" id="sec-voice">
+      <h2><span class="step-no">8</span> <span data-i18n="voiceTitle">التعليق الصوتي — Christ</span> <span class="badge" id="badge-voice" data-status="waiting">⏳ بانتظار</span></h2>
+      <p class="desc" data-i18n="voiceDesc">الصوت الحقيقي هو Christ من TTSMaker (صوت 2599، ذكر أمريكي). التطبيق يصدّر نص كل مشهد في ملف منفصّل جاهز للصق في TTSMaker، ومدة الفيديو النهائية تتبع مدة الصوت.</p>
+      <div class="warnbox" data-i18n="voiceWarn">🔊 الصوت: Christ — TTSMaker voice 2599 (US male). افتح <a href="https://ttsmaker.com" target="_blank" rel="noopener">ttsmaker.com</a>، الصق نص كل مشهد، نزّل الصوت، وكرر لكل مشهد. المعاينة هنا بصوت المتصفح فقط — ليست صوت Christ.</div>
+      <div class="btnrow">
+        <button class="btn" id="btnExportVoice" data-i18n="exportVoice">⬇ تنزيل نصوص التعليق (ملف لكل مشهد)</button>
+        <button class="btn ghost" id="btnExportVoiceAll" data-i18n="exportVoiceAll">⬇ تنزيل voiceover.txt (كل المشاهد في ملف واحد)</button>
+      </div>
+      <div id="voiceList" style="margin-top:14px"></div>
+    </section>
+
+    <!-- STEP 4f: SUBTITLES + MONTAGE FILES -->
+    <section class="panel" id="sec-files">
+      <h2><span class="step-no">9</span> <span data-i18n="filesTitle">الترجمة + ملفات المونتاج</span> <span class="badge" id="badge-files" data-status="waiting">⏳ بانتظار</span></h2>
+      <p class="desc" data-i18n="filesDesc">ملفات جاهزة للتنزيل: ترجمة ASS (أبيض بحد أسود سميك، منطقة آمنة، سطرين كحد أقصى) + سكريبت مونتاج ffmpeg + برومبتات Wan 2.1 لتحويل كل صورة مشهد لفيديو.</p>
+      <div class="btnrow" style="margin-top:0">
+        <button class="btn" id="btnDownloadAss" data-i18n="dlAss">⬇ subtitles.ass</button>
+        <button class="btn" id="btnDownloadFfmpeg" data-i18n="dlFfmpeg">⬇ ffmpeg-montage.sh</button>
+        <button class="btn" id="btnDownloadWan" data-i18n="dlWan">⬇ wan-prompts.txt</button>
+        <button class="btn ghost" id="btnDownloadScriptTxt" data-i18n="dlScript">⬇ script.txt</button>
+      </div>
+      <div class="status-line" id="filesStatus"></div>
+      <div class="infobox" data-i18n="filesNote">خطوات المونتاج: 1) ولّد صوت كل مشهد من TTSMaker. 2) حوّل كل صورة لفيديو قصير بـ Wan 2.1 (البرومبتات في wan-prompts.txt). 3) حط المقاطع والصوتيات في نفس المجلد مع الملفات دي. 4) شغّل ffmpeg-montage.sh — هيطلع الفيديو النهائي 1080p بالترجمة محروقة.</div>
+    </section>
+
+    <!-- STEP 4g: THUMBNAIL -->
+    <section class="panel" id="sec-thumb">
+      <h2><span class="step-no">10</span> <span data-i18n="thumbTitle">المصغّرة (Thumbnail)</span> <span class="badge" id="badge-thumb" data-status="waiting">⏳ بانتظار</span></h2>
+      <p class="desc" data-i18n="thumbDesc">المصغّرة لازم تعبّر عن شكل الفيديو كله وتحمل سؤال الفيديو كنص على الصورة. التطبيق يولّد صورة أساس، وبعدين يرسم السؤال عليها (أبيض بحد أسود سميك) وتحمّلها 1280×720.</p>
+      <div class="field">
+        <label for="thumbTextInput" data-i18n="thumbTextLabel">نص السؤال على المصغّرة</label>
+        <input id="thumbTextInput" type="text" dir="ltr" style="text-align:left" placeholder="Why Does Your Brain...?">
+      </div>
+      <div class="btnrow" style="margin-top:0">
+        <button class="btn" id="btnGenThumb" data-i18n="genThumb">🖼️ ولّد المصغّرة</button>
+        <button class="btn ghost" id="btnDownloadThumb" disabled data-i18n="dlThumb">⬇ تحميل thumbnail.png (1280×720)</button>
+      </div>
+      <div class="status-line" id="thumbStatus"></div>
+      <div style="margin-top:14px"><canvas id="thumbCanvas" width="1280" height="720" style="width:100%;max-width:640px;border-radius:10px;border:1px solid var(--border2);display:none"></canvas></div>
+    </section>
+
+    <!-- STEP 4h: PUBLISHING PACKAGE -->
+    <section class="panel" id="sec-publish">
+      <h2><span class="step-no">11</span> <span data-i18n="pubTitle">باكدج النشر</span> <span class="badge" id="badge-publish" data-status="waiting">⏳ بانتظار</span></h2>
+      <p class="desc" data-i18n="pubDesc">العنوان والوصف بالمصادر والتاجز وسؤال المصغرة والـ 3 شورتس — كل حاجة بزر نسخ. الرفع يدوي من YouTube Studio (النشر المجدول: سبت / تلات / خميس).</p>
+      <div id="publishOut"></div>
+      <h3 style="font-size:15px;margin:18px 0 8px" data-i18n="uploadChecklist">✅ قائمة الرفع اليدوي — YouTube Studio</h3>
+      <ul class="checklist">
+        <li data-i18n="ck1">ارفع الفيديو النهائي من YouTube Studio — واختار "مجدول" (سبت / تلات / خميس).</li>
+        <li data-i18n="ck2">الصق العنوان والوصف والتاجز من فوق — الوصف فيه المصادر الحقيقية.</li>
+        <li data-i18n="ck3">ارفع المصغّرة thumbnail.png.</li>
+        <li data-i18n="ck4">قصّ الـ 3 شورتس من الفيديو النهائي (9:16، خلفية ضبابية) وارفعهم بعد الفيديو الطويل.</li>
+        <li data-i18n="ck5">ثبّت التعليق في كل شورت: رابط الفيديو الكامل + رابط الفيديو المرتبط.</li>
+        <li data-i18n="ck6">اختار وقت النشر من أوقات الاختبار: 12pm / 6pm / 9pm ET — الفائز بأعلى مشاهدات/ساعة في أول 24 ساعة يتثبّت شهر.</li>
+      </ul>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="panel" id="sec-settings">
+      <h2>⚙️ <span data-i18n="settingsTitle">إعدادات النموذج (LLM) — مجاني</span></h2>
+      <p class="desc" data-i18n="settingsDesc">المفتاح يُحفظ في متصفحك فقط (localStorage) ولا يُرسل لأي خادم خاص بنا — لأنه لا يوجد خادم أصلاً. بدون مفتاح، الافتراضي هو Pollinations المجاني بدون تسجيل.</p>
+      <div class="field">
+        <label data-i18n="presetLabel">مزود مجاني — دوس لواحد:</label>
+        <div class="btnrow" style="margin-top:0">
+          <button class="btn ghost small preset-btn" data-preset="pollinations">Pollinations — بدون مفتاح</button>
+          <button class="btn ghost small preset-btn" data-preset="gemini">Google Gemini — مجاني</button>
+          <button class="btn ghost small preset-btn" data-preset="openrouter">OpenRouter — نماذج :free</button>
+        </div>
+      </div>
+      <div class="okbox" data-i18n="freeOnlyNote" style="margin-top:0;margin-bottom:12px">🆓 نماذج مجانية فقط — لا يوجد أي موديل مدفوع في هذا التطبيق. عند انتهاء حصة نموذج مجاني، ينتقل التطبيق تلقائياً لنموذج مجاني آخر، وإن وصلت كلها لحدها يقول لك: انتظر بضع دقائق وحاول مجدداً — لا تدفع أبداً.</div>
+      <div class="field-row">
+        <div class="field"><label for="setBase">Base URL</label><input id="setBase" type="text" dir="ltr" style="text-align:left"></div>
+        <div class="field"><label for="setModel">Model</label><input id="setModel" type="text" dir="ltr" style="text-align:left"></div>
+      </div>
+      <div class="field">
+        <label for="setKey">API Key <span style="color:var(--muted2)">(اختياري — Pollinations لا يحتاجه)</span></label>
+        <input id="setKey" type="password" dir="ltr" style="text-align:left" placeholder="—">
+        <div class="hint" data-i18n="customNote">الحقول المخصصة لمزود مجاني متوافق مع OpenAI فقط — لا تدخل أي موديل مدفوع.</div>
+      </div>
+      <div class="btnrow">
+        <button class="btn" id="btnSaveSettings" data-i18n="saveSettings">💾 حفظ الإعدادات</button>
+        <button class="btn ghost" id="btnTestConn" data-i18n="testConn">🔌 اختبار الاتصال</button>
+      </div>
+      <div class="status-line" id="connStatus"></div>
+      <div class="infobox" data-i18n="anonNote">💡 الطبقة المجانية المجهولة في Pollinations: طلب واحد في كل مرة لكل IP مع فاصل ~3 ثواني بين الطلبات — التطبيق ينتظر تلقائياً بين الطلبات ويعرض حالة "بانتظار". Gemini مجاني بمفتاح من AI Studio (بدون بطاقة): gemini-2.5-flash / gemini-2.0-flash. OpenRouter المجاني: 20 طلب/دقيقة و50 طلب/يوم على حساب جديد — الموديل الافتراضي openrouter/free.</div>
+    </section>
+
+    <div class="logbox" id="logBox" style="display:none"></div>
+  </div>
+
+  <footer>
+    MindWhy Auto Studio — <span data-i18n="footNote">تطبيق ثابت بلا خادم. مفاتيحك في متصفحك فقط. لا يوجد رفع فيديو أو صوت داخل التطبيق — الملفات الجاهزة هي الجسر للاستوديو الحقيقي.</span>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ================================================================
+   MindWhy Auto Studio — single-file automation app (free, no server)
+   Pipeline: topic -> 10 ideas -> pick -> duration -> research ->
+   script (+approval) -> scenes -> images -> voice export ->
+   subtitles/ffmpeg -> thumbnail -> publishing package.
+   LLM default: Pollinations keyless (OpenAI-compatible).
+   ================================================================ */
+
+/* ---------- Engine prompts (from the prompt pack, parameterized) ---------- */
+const CHARACTER_LOCK = "a hand-drawn stickman with a large smooth round white head, no hair, minimal facial features, a slender white neck, arms and hands, fully clothed in detailed hand-drawn clothing, dark outlines, cinematic lighting — never a bare stick figure";
+const PROMPT_IDEAS = `You are the creative director of MindWhy, a US YouTube channel about psychology and human behaviour. The channel's question is always: "Why does your brain do that?"
+
+INPUT
+- Category: {{TOPIC}}
+- Already used topics (do NOT repeat or closely paraphrase): {{EXCLUDE}}
+
+TASK
+Generate exactly 10 video ideas.
+
+RULES
+- Every title is a question in American English, starting with Why / What / How. Example style: "Why Does Your Brain Remember Embarrassing Moments for Years?"
+- Everyday, relatable behaviour anyone recognises in themselves. No obscure academic topics.
+- Each idea must be explainable by real, published psychology (mechanisms, not pop myths). No medical diagnosis, no treatment advice, no politics, no "5 signs you have X".
+- Vary the angles: memory, attention, habits, emotions, social behaviour, decisions, sleep, motivation.
+- Each idea is one {{DURATION}}-minute long video.
+
+OUTPUT — JSON only, an array of exactly 10 objects:
+[{"id":1,"title":"...","hook_line":"First 3-5 seconds spoken line, a question or bold claim that stops the scroll, American English.","one_sentence_answer":"The short real answer in one sentence.","mechanisms":["mechanism 1","mechanism 2","mechanism 3"],"experiment":"One small relatable test or observation the viewer can try in 10 seconds.","why_it_works":"One line: the curiosity gap / novelty."}]`;
+
+const PROMPT_SCRIPT = `You are the scriptwriter of MindWhy, a US YouTube channel about psychology and human behaviour, writing for a US audience.
+
+INPUT
+- Chosen idea (JSON): {{IDEA_JSON}}
+- Research sources (real, with URLs and verbatim quotes — use ONLY these for facts): {{SOURCES}}
+- Target duration: {{DURATION}} minutes (about {{WORDS}} words at ~150 words per minute).
+
+TASK
+Write the full narration script and the publishing package.
+
+SCRIPT RULES
+- American English, spoken, conversational, warm. About {{WORDS}} words.
+- Structure, in order:
+  1. HOOK — the first 3-5 seconds. The spoken hook_line, or a sharper version of it. This is a STANDALONE scene: it plays before anything else. No intro card, no "welcome to MindWhy", no channel greeting.
+  2. RESTATE — restate the question in one line and promise the answer.
+  3. MECHANISM 1, 2, 3 — one section each, plain language, each tied to a named source ("researchers at [institution] found...").
+  4. EXPERIMENT — the small test from the idea, as a direct invitation to the viewer.
+  5. PAYOFF — reframe: what this means for the viewer's daily life, one practical takeaway.
+  6. OUTRO — one line only: "If your brain does this too, subscribe — MindWhy asks the questions your brain is already asking." The visual outro (stickman pointing at the red SUBSCRIBE button) is handled separately.
+- Every factual claim must trace to a provided source. If a source does not support a claim, cut the claim — never invent a study, number, or quote.
+- No on-screen text in the script. No stage directions except [pause] where a real beat of silence helps (max 3 in the whole script).
+
+PUBLISHING PACKAGE
+- title: 70 characters or less, question form, American English.
+- description: first 2 lines hook the click; then the answer in 3-4 lines; then "Sources:" with the VERBATIM source titles + URLs from the input, one per line.
+- tags: 15 tags, American English.
+- thumbnail_question: the video's question, short enough to read on a thumbnail (8 words or less).
+- shorts: 3 Shorts cuts, each 30-60 seconds, cut from the finished script.
+
+OUTPUT — JSON only:
+{"script_text":"Full narration as one continuous text, paragraphs separated by blank lines.","sections":[{"name":"HOOK","text":"...","est_seconds":5}],"title":"...","description":"...","tags":["..."],"thumbnail_question":"...","shorts":[{"title":"...","start_section":"HOOK","end_section":"MECHANISM 1","hook_line":"..."}]}`;
+
+const PROMPT_SCENES = `You are the scene planner of MindWhy, a US YouTube channel about psychology and human behaviour. All output is American English.
+
+INPUT
+- Script section to split (JSON): {{SECTION_JSON}}
+- Section name: {{SECTION_NAME}} — this is section {{SECTION_INDEX}} of {{SECTION_COUNT}}.
+- Scene numbers for this section: {{SCENE_START}} to {{SCENE_END}} (generate exactly {{SCENE_COUNT}} scenes).
+- Character + outfit lock (use VERBATIM in every image prompt): {{CHARACTER_LOCK}}
+- Outfit for this video (locked once per video, use VERBATIM): {{OUTFIT}}
+
+TASK
+Split this script section into exactly {{SCENE_COUNT}} scenes for image + voice generation.
+
+RULES
+- Each scene's voiceover_text is an EXACT contiguous slice of the section text (1-2 sentences, about 5-10 seconds spoken). The slices in order must reconstruct the section text exactly — no gaps, no rewording, no added words.
+- One clear visual idea per scene. The image must show what the voiceover is talking about.
+- image_prompt = character lock (verbatim) + outfit (verbatim) + setting + action + composition + camera, 16:9, hand-drawn storybook style, dark outlines, cinematic lighting. NEVER put text, words, letters, or numbers in the image.
+- subtitle_text = voiceover_text exactly (subtitles are burned later: white text, thick black outline, bottom safe area, max 2 lines).
+- sfx: one optional sound effect per scene (e.g. "soft paper rustle", "clock tick"), or null.
+
+OUTPUT — JSON only, an array of exactly {{SCENE_COUNT}} objects:
+[{"scene_no":{{SCENE_START}},"voiceover_text":"...","image_prompt":"...","est_duration_s":7,"sfx":"soft clock tick","subtitle_text":"..."}]`;
+
+/* ---------- i18n (UI only — generated content is always American English) ---------- */
+const I18N = {
+ar:{
+  brandSub:"ستوديو أتمتة مجاني — من الفكرة للنشر", pipeline:"خط الإنتاج", projects:"المشاريع المحفوظة",
+  noProjects:"لا توجد مشاريع بعد — أول مشروع يتحفظ هنا.", saveProject:"💾 حفظ المشروع الحالي", newProject:"＋ مشروع جديد",
+  quickLinks:"روابط سريعة", sideFoot:"مجاني بالكامل — بدون بطاقة، بدون سيرفر. كل شيء يعمل في متصفحك.",
+  settings:"⚙️ الإعدادات",
+  heroTitle:"اختار الموضوع والفكرة والمدة — والباقي علينا.",
+  heroText:"MindWhy Auto Studio يأخذ موضوعك، يولّد 10 أفكار، يبحث بمصادر حقيقية، يكتب السكريبت، يقسّم المشاهد، يولّد الصور، ويجهّز الصوت والترجمة والمونتاج والمصغّرة وباكدج النشر — كل ده مجاني، من متصفحك، من غير n8n ومن غير سيرفر.",
+  limitsTitle:"ماذا يستطيع هذا التطبيق — وماذا لا يستطيع؟",
+  canTitle:"✅ يستطيع", cantTitle:"❌ لا يستطيع",
+  can1:"توليد 10 أفكار + سكريبت كامل + تقسيم مشاهد (LLM مجاني)",
+  can2:"بحث بمصادر حقيقية (ويكيبيديا + DuckDuckGo) تُحفظ في الوصف",
+  can3:"توليد صورة لكل مشهد + مصغّرة بالسؤال",
+  can4:"تصدير نص التعليق الصوتي لكل مشهد جاهز لـ TTSMaker",
+  can5:"ملف ترجمة .ass + سكريبت مونتاج ffmpeg + برومبتات Wan 2.1",
+  can6:"باكدج نشر كامل: عنوان + وصف + تاجز + شورتس + تعليق مثبّت",
+  cant1:"لا يوجد مونتاج فيديو داخل المتصفح — التطبيق يجهّز الملفات وأنت تركّبها بـ ffmpeg",
+  cant2:"لا يوجد صوت Christ داخل التطبيق — الصوت الحقيقي من TTSMaker بالنص المُصدَّر",
+  cant3:"لا يوجد رفع مباشر على يوتيوب — الرفع يدوي من YouTube Studio",
+  cant4:"لا يوجد توليد فيديو AI داخل التطبيق (حظر 403 إقليمي) — بدلاً منه برومبت Wan 2.1 جاهز لكل مشهد",
+  cant5:"لا يخترع مصادر أبداً — لو لم يجد مصادر حقيقية يقول لك بصراحة",
+  topicTitle:"الموضوع", topicDesc:"اكتب موضوع الفيديو أو فئة عامة — مثلاً \"psychology of memory\" أو \"why we procrastinate\".",
+  topicLabel:"الموضوع / الفئة", quickTopics:"مواضيع جاهزة — دوس لواحد:",
+  excludeLabel:"مواضيع مستخدَمة من قبل (اختياري — لن تتكرر)", genIdeas:"💡 توليد 10 أفكار",
+  ideasTitle:"الأفكار — اختار واحدة", ideasDesc:"10 أفكار من النموذج. دوس على الفكرة اللي تعجبك، وبعدين أكّد الاختيار. دي نقطة الموافقة الأولى — ولا حاجة بتكمل من غير اختيارك.",
+  confirmIdea:"✅ اختيار هذه الفكرة", regenIdeas:"🔄 توليد 10 أفكار جديدة",
+  durTitle:"المدة", durDesc:"اختار مدة الفيديو. الهوك مشهد مستقل خارج المدة المستهدفة. المدة النهائية تتبع التعليق الصوتي.",
+  min1:"دقيقة — Short", min3:"دقائق", min5:"دقائق — الافتراضي", min10:"دقائق — طويل",
+  outfitLabel:"لبس الشخصية في هذا الفيديو (يتقفل ويتكرر حرفياً في كل مشهد)",
+  outfitHint:"مثال: wearing a red scarf and black jacket — أو: a Roman toga — حسب موضوع الفيديو.",
+  confirmDuration:"✅ تأكيد المدة واللبس",
+  runAll:"شغّل كل شيء", stop:"⏹ إيقاف",
+  resTitle:"البحث — مصادر حقيقية", resDesc:"مصادر حقيقية من ويكيبيديا وDuckDuckGo. المصادر المختارة بتتخزن وتتحط حرفياً في وصف الفيديو. لو مفيش مصادر، التطبيق بيقول لك بصراحة — ومفيش مصدر بيتخترع.",
+  runResearch:"🔍 ابحث عن مصادر", skipResearch:"⏭ تخطي البحث (هضيف مصادر يدوياً)",
+  srcTitle:"عنوان المصدر", srcUrl:"الرابط", srcSnippet:"مقتطف / ملخص (يُستخدم في السكريبت)", addSource:"＋ إضافة مصدر يدوياً",
+  scriptTitle:"السكريبت + باكدج النشر", scriptDesc:"السكريبت كامل بالإنجليزية الأمريكية + العنوان والوصف بالمصادر والتاجز وسؤال المصغرة و3 شورتس. دي نقطة الموافقة التانية — المشاهد مش هتتقسّم إلا بعد اعتمادك.",
+  runScript:"✍️ اكتب السكريبت", approveScript:"✅ اعتمد السكريبت", continueNoApprove:"⏭ متابعة بدون اعتماد",
+  scenesTitle:"تقسيم المشاهد", scenesDesc:"السكريبت بيتقسّم لمشاهد — كل مشهد نص صوتي دقيق + وصف صورة بقفل الشخصية واللبس + برومبت Wan 2.1 لتحويل الصورة لفيديو. الطلبات بتتبعت على دفعات (كل قسم لوحده، بحد أقصى 10 مشاهد للطلب الواحد).",
+  runScenes:"🎬 قسّم المشاهد", dlScenes:"⬇ scenes.json",
+  thVoice:"النص الصوتي", thImg:"الصورة", thDur:"المدة", thStatus:"الحالة",
+  imgTitle:"صور المشاهد", imgDesc:"صورة لكل مشهد عبر Pollinations (Flux) — 1280×720. دفعات من 10 صور، 5 ثواني بين الدفعات. الصورة الفاشلة ليها زر إعادة.",
+  runImages:"🖼️ ولّد صور المشاهد", retryFailed:"🔄 إعادة المحاولة للفاشلة",
+  voiceTitle:"التعليق الصوتي — Christ", voiceDesc:"الصوت الحقيقي هو Christ من TTSMaker (صوت 2599، ذكر أمريكي). التطبيق يصدّر نص كل مشهد في ملف منفصّل جاهز للصق في TTSMaker، ومدة الفيديو النهائية تتبع مدة الصوت.",
+  voiceWarn:"🔊 الصوت: Christ — TTSMaker voice 2599 (US male). افتح ttsmaker.com، الصق نص كل مشهد، نزّل الصوت، وكرر لكل مشهد. المعاينة هنا بصوت المتصفح فقط — ليست صوت Christ.",
+  exportVoice:"⬇ تنزيل نصوص التعليق (ملف لكل مشهد)", exportVoiceAll:"⬇ تنزيل voiceover.txt (كل المشاهد في ملف واحد)",
+  filesTitle:"الترجمة + ملفات المونتاج", filesDesc:"ملفات جاهزة للتنزيل: ترجمة ASS (أبيض بحد أسود سميك، منطقة آمنة، سطرين كحد أقصى) + سكريبت مونتاج ffmpeg + برومبتات Wan 2.1 لتحويل كل صورة مشهد لفيديو.",
+  dlAss:"⬇ subtitles.ass", dlFfmpeg:"⬇ ffmpeg-montage.sh", dlWan:"⬇ wan-prompts.txt", dlScript:"⬇ script.txt",
+  filesNote:"خطوات المونتاج: 1) ولّد صوت كل مشهد من TTSMaker. 2) حوّل كل صورة لفيديو قصير بـ Wan 2.1 (البرومبتات في wan-prompts.txt). 3) حط المقاطع والصوتيات في نفس المجلد مع الملفات دي. 4) شغّل ffmpeg-montage.sh — هيطلع الفيديو النهائي 1080p بالترجمة محروقة.",
+  thumbTitle:"المصغّرة (Thumbnail)", thumbDesc:"المصغّرة لازم تعبّر عن شكل الفيديو كله وتحمل سؤال الفيديو كنص على الصورة. التطبيق يولّد صورة أساس، وبعدين يرسم السؤال عليها (أبيض بحد أسود سميك) وتحمّلها 1280×720.",
+  thumbTextLabel:"نص السؤال على المصغّرة", genThumb:"🖼️ ولّد المصغّرة", dlThumb:"⬇ تحميل thumbnail.png (1280×720)",
+  pubTitle:"باكدج النشر", pubDesc:"العنوان والوصف بالمصادر والتاجز وسؤال المصغرة والـ 3 شورتس — كل حاجة بزر نسخ. الرفع يدوي من YouTube Studio (النشر المجدول: سبت / تلات / خميس).",
+  uploadChecklist:"✅ قائمة الرفع اليدوي — YouTube Studio",
+  ck1:"ارفع الفيديو النهائي من YouTube Studio — واختار \"مجدول\" (سبت / تلات / خميس).",
+  ck2:"الصق العنوان والوصف والتاجز من فوق — الوصف فيه المصادر الحقيقية.",
+  ck3:"ارفع المصغّرة thumbnail.png.",
+  ck4:"قصّ الـ 3 شورتس من الفيديو النهائي (9:16، خلفية ضبابية) وارفعهم بعد الفيديو الطويل.",
+  ck5:"ثبّت التعليق في كل شورت: رابط الفيديو الكامل + رابط الفيديو المرتبط.",
+  ck6:"اختار وقت النشر من أوقات الاختبار: 12pm / 6pm / 9pm ET — الفائز بأعلى مشاهدات/ساعة في أول 24 ساعة يتثبّت شهر.",
+  settingsTitle:"إعدادات النموذج (LLM) — مجاني",
+  settingsDesc:"المفتاح يُحفظ في متصفحك فقط (localStorage) ولا يُرسل لأي خادم خاص بنا — لأنه لا يوجد خادم أصلاً. بدون مفتاح، الافتراضي هو Pollinations المجاني بدون تسجيل.",
+  presetLabel:"مزود مجاني — دوس لواحد:",
+  saveSettings:"💾 حفظ الإعدادات", testConn:"🔌 اختبار الاتصال",
+  anonNote:"💡 الطبقة المجانية المجهولة في Pollinations: طلب واحد في كل مرة لكل IP مع فاصل ~3 ثواني بين الطلبات — التطبيق ينتظر تلقائياً بين الطلبات ويعرض حالة \"بانتظار\". Gemini مجاني بمفتاح من AI Studio (بدون بطاقة): gemini-2.5-flash / gemini-2.0-flash. OpenRouter المجاني: 20 طلب/دقيقة و50 طلب/يوم على حساب جديد — الموديل الافتراضي openrouter/free.",
+  freeOnlyNote:"🆓 نماذج مجانية فقط — لا يوجد أي موديل مدفوع في هذا التطبيق. عند انتهاء حصة نموذج مجاني، ينتقل التطبيق تلقائياً لنموذج مجاني آخر، وإن وصلت كلها لحدها يقول لك: انتظر بضع دقائق وحاول مجدداً — لا تدفع أبداً.",
+  customNote:"الحقول المخصصة لمزود مجاني متوافق مع OpenAI فقط — لا تدخل أي موديل مدفوع.",
+  footNote:"تطبيق ثابت بلا خادم. مفاتيحك في متصفحك فقط. لا يوجد رفع فيديو أو صوت داخل التطبيق — الملفات الجاهزة هي الجسر للاستوديو الحقيقي."
+},
+en:{
+  brandSub:"Free automation studio — from idea to publish", pipeline:"Pipeline", projects:"Saved projects",
+  noProjects:"No projects yet — your first project will be saved here.", saveProject:"💾 Save current project", newProject:"＋ New project",
+  quickLinks:"Quick links", sideFoot:"100% free — no card, no server. Everything runs in your browser.",
+  settings:"⚙️ Settings",
+  heroTitle:"Pick the topic, the idea and the duration — we do the rest.",
+  heroText:"MindWhy Auto Studio takes your topic, generates 10 ideas, researches real sources, writes the script, splits the scenes, generates the images, and prepares the voiceover, subtitles, montage, thumbnail and publishing package — all free, in your browser, no n8n, no server.",
+  limitsTitle:"What this app can do — and what it cannot",
+  canTitle:"✅ It can", cantTitle:"❌ It cannot",
+  can1:"Generate 10 ideas + a full script + scene split (free LLM)",
+  can2:"Research real sources (Wikipedia + DuckDuckGo) saved into the description",
+  can3:"Generate one image per scene + a thumbnail with the question",
+  can4:"Export per-scene voiceover text ready for TTSMaker",
+  can5:".ass subtitles + ffmpeg montage script + Wan 2.1 prompts",
+  can6:"Full publishing package: title + description + tags + Shorts + pinned comment",
+  cant1:"No in-browser video montage — the app prepares the files, you assemble them with ffmpeg",
+  cant2:"No Christ voice inside the app — the real voice comes from TTSMaker with the exported text",
+  cant3:"No direct YouTube upload — upload manually from YouTube Studio",
+  cant4:"No in-app AI video generation (403 region block) — instead a ready Wan 2.1 prompt per scene",
+  cant5:"Never invents sources — if no real sources are found it tells you plainly",
+  topicTitle:"Topic", topicDesc:"Type the video topic or a broad category — e.g. \"psychology of memory\" or \"why we procrastinate\".",
+  topicLabel:"Topic / category", quickTopics:"Ready topics — tap one:",
+  excludeLabel:"Already-used topics (optional — will not repeat)", genIdeas:"💡 Generate 10 ideas",
+  ideasTitle:"Ideas — pick one", ideasDesc:"10 ideas from the model. Tap the one you like, then confirm. This is approval gate #1 — nothing continues without your pick.",
+  confirmIdea:"✅ Pick this idea", regenIdeas:"🔄 Generate 10 new ideas",
+  durTitle:"Duration", durDesc:"Pick the video length. The hook is a standalone scene outside the target duration. The final duration follows the voiceover.",
+  min1:"minute — Short", min3:"minutes", min5:"minutes — default", min10:"minutes — long",
+  outfitLabel:"Character outfit for this video (locked, repeated verbatim in every scene)",
+  outfitHint:"Example: wearing a red scarf and black jacket — or: a Roman toga — depending on the video topic.",
+  confirmDuration:"✅ Confirm duration & outfit",
+  runAll:"Run everything", stop:"⏹ Stop",
+  resTitle:"Research — real sources", resDesc:"Real sources from Wikipedia and DuckDuckGo. Selected sources are stored and pasted verbatim into the video description. If there are no sources, the app says so plainly — no source is ever invented.",
+  runResearch:"🔍 Find sources", skipResearch:"⏭ Skip research (I will add sources manually)",
+  srcTitle:"Source title", srcUrl:"URL", srcSnippet:"Snippet / summary (used in the script)", addSource:"＋ Add a source manually",
+  scriptTitle:"Script + publishing package", scriptDesc:"The full script in American English + title, description with sources, tags, thumbnail question and 3 Shorts. This is approval gate #2 — scenes are not split until you approve.",
+  runScript:"✍️ Write the script", approveScript:"✅ Approve the script", continueNoApprove:"⏭ Continue without approval",
+  scenesTitle:"Scene split", scenesDesc:"The script is split into scenes — each with exact voiceover text + an image prompt with the locked character and outfit + a Wan 2.1 prompt to turn the image into video. Requests go in batches (one section at a time, max 10 scenes per request).",
+  runScenes:"🎬 Split into scenes", dlScenes:"⬇ scenes.json",
+  thVoice:"Voiceover", thImg:"Image", thDur:"Duration", thStatus:"Status",
+  imgTitle:"Scene images", imgDesc:"One image per scene via Pollinations (Flux) — 1280×720. Batches of 10 images, 5 seconds between batches. A failed image has a retry button.",
+  runImages:"🖼️ Generate scene images", retryFailed:"🔄 Retry failed ones",
+  voiceTitle:"Voiceover — Christ", voiceDesc:"The real voice is Christ from TTSMaker (voice 2599, US male). The app exports each scene's text in a separate file ready to paste into TTSMaker, and the final video duration follows the voiceover.",
+  voiceWarn:"🔊 Voice: Christ — TTSMaker voice 2599 (US male). Open ttsmaker.com, paste each scene's text, download the audio, repeat per scene. The preview here uses your browser voice only — it is NOT Christ's voice.",
+  exportVoice:"⬇ Download voiceover text (one file per scene)", exportVoiceAll:"⬇ Download voiceover.txt (all scenes in one file)",
+  filesTitle:"Subtitles + montage files", filesDesc:"Ready-to-download files: ASS subtitles (white with thick black outline, safe area, max 2 lines) + ffmpeg montage script + Wan 2.1 prompts to turn every scene image into video.",
+  dlAss:"⬇ subtitles.ass", dlFfmpeg:"⬇ ffmpeg-montage.sh", dlWan:"⬇ wan-prompts.txt", dlScript:"⬇ script.txt",
+  filesNote:"Montage steps: 1) Generate each scene's voice on TTSMaker. 2) Turn each image into a short clip with Wan 2.1 (prompts in wan-prompts.txt). 3) Put the clips and audios in one folder with these files. 4) Run ffmpeg-montage.sh — it outputs the final 1080p video with burned-in subtitles.",
+  thumbTitle:"Thumbnail", thumbDesc:"The thumbnail must show the video's overall shape and carry the video's question as on-image text. The app generates a base image, then draws the question on it (white with thick black outline) and you download it at 1280×720.",
+  thumbTextLabel:"Question text on the thumbnail", genThumb:"🖼️ Generate thumbnail", dlThumb:"⬇ Download thumbnail.png (1280×720)",
+  pubTitle:"Publishing package", pubDesc:"Title, description with sources, tags, thumbnail question and 3 Shorts — each with a copy button. Upload is manual from YouTube Studio (scheduled publishing: Sat / Tue / Thu).",
+  uploadChecklist:"✅ Manual upload checklist — YouTube Studio",
+  ck1:"Upload the final video from YouTube Studio — choose \"Scheduled\" (Sat / Tue / Thu).",
+  ck2:"Paste the title, description and tags from above — the description carries the real sources.",
+  ck3:"Upload thumbnail.png.",
+  ck4:"Cut the 3 Shorts from the finished master (9:16, blurred background) and upload them after the long video.",
+  ck5:"Pin the comment on each Short: full video link + related video link.",
+  ck6:"Pick a publish time from the test slots: 12pm / 6pm / 9pm ET — the winner (most views/hour in the first 24h) is locked in for a month.",
+  settingsTitle:"Model settings (LLM) — free",
+  settingsDesc:"Your key is stored in your browser only (localStorage) and sent nowhere except the provider you choose — there is no server of ours at all. Without a key, the default is free keyless Pollinations.",
+  presetLabel:"Free provider — tap one:",
+  saveSettings:"💾 Save settings", testConn:"🔌 Test connection",
+  anonNote:"💡 Pollinations free anonymous tier: one request at a time per IP with ~3s gaps — the app waits automatically between requests and shows a \"waiting\" status. Gemini is free with a key from AI Studio (no card): gemini-2.5-flash / gemini-2.0-flash. OpenRouter free: 20 req/min and 50 req/day on a new account — default model openrouter/free.",
+  freeOnlyNote:"🆓 Free models only — there is no paid model in this app. When a free model hits its limit, the app switches automatically to another free model; if all of them are limited it tells you: wait a few minutes and try again — never pay.",
+  customNote:"The custom fields are for a free OpenAI-compatible provider only — do not enter any paid model.",
+  footNote:"Static app, no server. Your keys stay in your browser. No video or voice upload inside the app — the ready files are the bridge to the real studio."
+}};
+
+/* ---------- State ---------- */
+const LS_SETTINGS = "mw_settings_v1";
+const LS_PROJECTS = "mw_projects_v1";
+const LS_LANG = "mw_lang_v1";
+const LS_CURRENT = "mw_current_v1";
+
+const STEPS = [
+  {id:"topic",    no:1, sec:"sec-topic"},
+  {id:"ideas",    no:2, sec:"sec-ideas"},
+  {id:"duration", no:3, sec:"sec-duration"},
+  {id:"research", no:4, sec:"sec-research"},
+  {id:"script",   no:5, sec:"sec-script"},
+  {id:"scenes",   no:6, sec:"sec-scenes"},
+  {id:"images",   no:7, sec:"sec-images"},
+  {id:"voice",    no:8, sec:"sec-voice"},
+  {id:"files",    no:9, sec:"sec-files"},
+  {id:"thumb",    no:10, sec:"sec-thumb"},
+  {id:"publish",  no:11, sec:"sec-publish"}
+];
+
+const PRESETS = {
+  pollinations:{base:"https://text.pollinations.ai/openai", model:"openai-fast", key:""},
+  gemini:{base:"https://generativelanguage.googleapis.com/v1beta/openai", model:"gemini-2.5-flash", key:""},
+  openrouter:{base:"https://openrouter.ai/api/v1", model:"openrouter/free", key:""}
+};
+
+let lang = localStorage.getItem(LS_LANG) || "ar";
+let settings = loadJSON(LS_SETTINGS, null) || {preset:"pollinations", base:PRESETS.pollinations.base, model:PRESETS.pollinations.model, key:""};
+
+let state = {
+  topic:"", exclude:"", ideas:[], selectedIdea:null, ideaConfirmed:false,
+  durationMin:5, outfit:"wearing a navy hoodie and grey jeans",
+  sources:[], researchSkipped:false,
+  script:null, scriptApproved:false,
+  scenes:[], thumbBaseUrl:null, projectId:null, projectName:"",
+  running:false, stopRequested:false
+};
+
+function loadJSON(k, fallback){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; } }
+function saveJSON(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function $(id){ return document.getElementById(id); }
+function sleep(ms){ return new Promise(r=>setTimeout(r, ms)); }
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function t(key){ const d = I18N[lang] || I18N.ar; return d[key] || I18N.en[key] || key; }
+function wordsFor(min){ return min*150; }
+function scenesFor(min){ return min*6; }
+
+function log(msg, cls){
+  const box = $("logBox"); box.style.display = "block";
+  const line = document.createElement("div");
+  if(cls) line.className = cls;
+  line.textContent = new Date().toLocaleTimeString() + " — " + msg;
+  box.appendChild(line); box.scrollTop = box.scrollHeight;
+}
+
+/* ---------- Step status ---------- */
+function setStep(id, status){
+  const item = document.querySelector('.step-item[data-step="'+id+'"]');
+  if(item) item.dataset.status = status;
+  const badge = $("badge-"+id);
+  if(badge){
+    badge.dataset.status = status;
+    badge.textContent = {waiting:"⏳ "+(lang==="ar"?"بانتظار":"Waiting"), running:"▶ "+(lang==="ar"?"يعمل…":"Running…"), done:"✅ "+(lang==="ar"?"تم":"Done"), failed:"❌ "+(lang==="ar"?"فشل":"Failed"), "waiting-approval":"✋ "+(lang==="ar"?"بانتظار الاعتماد":"Waiting approval")}[status] || status;
+  }
+}
+function setStatus(elId, html){ const el = $(elId); if(el) el.innerHTML = html; }
+function setProgress(done, total, label){
+  const pct = total ? Math.round(done/total*100) : 0;
+  $("progressFill").style.width = pct + "%";
+  $("progressText").textContent = (label||"") + (total ? " — " + done + "/" + total + " (" + pct + "%)" : "");
+}
+
+/* ---------- Downloads ---------- */
+function download(filename, content, mime){
+  const blob = new Blob([content], {type: mime || "text/plain;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+}
+function pad(n){ return String(n).padStart(2,"0"); }
+
+/* ---------- LLM engine (free, sequential, with timeouts + JSON retry) ---------- */
+async function fetchWithTimeout(url, options, timeoutMs){
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), timeoutMs);
+  try{ return await fetch(url, Object.assign({}, options, {signal: ctrl.signal})); }
+  finally{ clearTimeout(timer); }
+}
+
+/* FREE MODELS ONLY — no paid model, tier, or provider anywhere in this app.
+   If a free model hits its rate/quota limit, the app falls back to another
+   FREE model automatically; if every free model is limited, it tells the
+   user plainly to wait. It never suggests paying or upgrading. */
+const FREE_FALLBACKS = {
+  pollinations: [],
+  gemini: [{base:"https://text.pollinations.ai/openai", model:"openai-fast", key:"", label:"Pollinations"}],
+  openrouter: [{base:"https://text.pollinations.ai/openai", model:"openai-fast", key:"", label:"Pollinations"}],
+  custom: [{base:"https://text.pollinations.ai/openai", model:"openai-fast", key:"", label:"Pollinations"}]
+};
+function providerLabel(){
+  return {pollinations:"Pollinations", gemini:"Gemini", openrouter:"OpenRouter", custom:"Custom"}[settings.preset] || "Custom";
+}
+function rateLimitError(){
+  const e = new Error(lang==="ar"
+    ? "كل النماذج المجانية وصلت لحدها الآن — انتظر بضع دقائق وحاول مجدداً. لا حاجة للدفع أبداً: الحصة المجانية تتجدد من تلقاء نفسها."
+    : "All free models have hit their limit right now — wait a few minutes and try again. Never pay: the free quota renews by itself.");
+  e.isRateLimit = true;
+  return e;
+}
+function isRateLimitSignal(status, text){
+  return status === 429 || /rate.?limit|quota|too many requests|budget reached|overloaded/i.test(text || "");
+}
+
+async function callLLMOnce(baseUrl, model, key, messages, opts){
+  opts = opts || {};
+  const maxTokens = opts.maxTokens || 6000;
+  const temperature = (opts.temperature==null ? 0.7 : opts.temperature);
+  const base = (baseUrl||"").replace(/\/+$/,"");
+  const headers = {"Content-Type":"application/json"};
+  if(key) headers["Authorization"] = "Bearer " + key;
+  const body = {model: model || "openai-fast", messages: messages, max_tokens: maxTokens, temperature: temperature};
+  let res;
+  try{
+    res = await fetchWithTimeout(base + "/chat/completions", {method:"POST", headers:headers, body: JSON.stringify(body)}, 90000);
+  }catch(e){
+    throw new Error((lang==="ar"?"فشل الاتصال بالنموذج: ":"Model connection failed: ") + (e.name==="AbortError" ? (lang==="ar"?"انتهت المهلة (90 ثانية)":"timed out (90s)") : e.message));
+  }
+  if(!res.ok){
+    const txt = await res.text().catch(()=> "");
+    const err = new Error((lang==="ar"?"النموذج رفض الطلب (HTTP ":"Model rejected the request (HTTP ") + res.status + "): " + txt.slice(0,300));
+    if(isRateLimitSignal(res.status, txt)) err.isRateLimit = true;
+    throw err;
+  }
+  const data = await res.json();
+  const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  if(!content) throw new Error(lang==="ar"?"النموذج رجّع رداً فارغاً":"Model returned an empty reply");
+  return content;
+}
+
+/* Public entry point: tries the chosen FREE provider first, then falls back
+   to another FREE provider on rate/quota limits. Never a paid model. */
+async function callLLM(messages, opts){
+  const attempts = [{base: settings.base, model: settings.model, key: settings.key, label: providerLabel()}]
+    .concat(FREE_FALLBACKS[settings.preset] || FREE_FALLBACKS.custom);
+  let lastErr = null;
+  for(let i=0;i<attempts.length;i++){
+    try{
+      return await callLLMOnce(attempts[i].base, attempts[i].model, attempts[i].key, messages, opts);
+    }catch(e){
+      lastErr = e;
+      if(e.isRateLimit && i < attempts.length-1){
+        log((lang==="ar"?"⚠️ وصل «":"⚠️ Rate limit on “")+attempts[i].label+(lang==="ar"?"» لحده المجاني — التحويل تلقائياً لنموذج مجاني آخر: «":"” — falling back automatically to another free model: “")+attempts[i+1].label+"”", "t-run");
+        await sleep(2000);
+        continue;
+      }
+      if(e.isRateLimit) throw rateLimitError();
+      throw e;
+    }
+  }
+  throw lastErr || rateLimitError();
+}
+
+/* Extract a JSON value (object or array) from model text that may include prose. */
+function extractJSON(text){
+  const t = String(text).trim();
+  try{ return JSON.parse(t); }catch(e){}
+  const start = Math.min(...[t.indexOf("{"), t.indexOf("[")].filter(i=>i>=0));
+  if(start===Infinity || start<0) throw new Error("no-json");
+  const open = t[start];
+  const close = open==="{" ? "}" : "]";
+  let depth = 0, inStr = false, escCh = false;
+  for(let i=start;i<t.length;i++){
+    const c = t[i];
+    if(inStr){ if(escCh) escCh=false; else if(c==="\\") escCh=true; else if(c==='"') inStr=false; continue; }
+    if(c==='"'){ inStr=true; continue; }
+    if(c===open) depth++;
+    else if(c===close){ depth--; if(depth===0){ return JSON.parse(t.slice(start, i+1)); } }
+  }
+  throw new Error("no-json");
+}
+
+async function callLLMJSON(systemPrompt, userPrompt, label){
+  log((label||"LLM")+" → "+(lang==="ar"?"إرسال الطلب…":"sending request…"), "t-run");
+  let raw = await callLLM([{role:"system", content:systemPrompt}, {role:"user", content:userPrompt}]);
+  try{ return {data: extractJSON(raw), raw: raw}; }
+  catch(e){
+    log((label||"LLM")+" → "+(lang==="ar"?"الرد لم يكن JSON صالحاً — إعادة المحاولة مرة واحدة…":"reply was not valid JSON — retrying once…"), "t-err");
+    await sleep(3000);
+    raw = await callLLM([{role:"system", content:systemPrompt}, {role:"user", content:userPrompt + "\n\nReply with JSON only. No prose, no markdown fences."}]);
+    try{ return {data: extractJSON(raw), raw: raw}; }
+    catch(e2){
+      const err = new Error(lang==="ar"?"تعذّر تحليل رد النموذج كـ JSON بعد محاولتين. الرد الخام محفوظ في السجل أدناه — راجعه وعدّل يدوياً.":"Could not parse the model reply as JSON after two tries. The raw reply is in the log below — review it and fix it manually.");
+      err.raw = raw;
+      throw err;
+    }
+  }
+}
+
+/* Sequential queue helper: small delay between LLM calls (anonymous tier). */
+async function llmGap(){ log(lang==="ar"?"⏳ انتظار 3 ثواني (الطبقة المجانية)…":"⏳ waiting 3s (free tier)…","t-run"); await sleep(3000); }
+
+/* ---------- Research (Wikipedia + DuckDuckGo, CORS-open) ---------- */
+async function researchTopic(topic){
+  const found = [];
+  const seen = new Set();
+  function add(title, url, snippet){
+    if(!url || seen.has(url)) return;
+    seen.add(url);
+    found.push({title:title||url, url:url, snippet:snippet||"", selected:true});
+  }
+  // 1) Wikipedia search (origin=* enables CORS)
+  try{
+    const r = await fetchWithTimeout("https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch="+encodeURIComponent(topic)+"&format=json&origin=*&srlimit=5", {}, 20000);
+    if(r.ok){
+      const d = await r.json();
+      (d.query && d.query.search || []).forEach(s=>{
+        add(s.title, "https://en.wikipedia.org/wiki/"+encodeURIComponent(s.title.replace(/ /g,"_")), s.snippet.replace(/<[^>]+>/g,""));
+      });
+    }
+  }catch(e){ log("Wikipedia search: "+e.message, "t-err"); }
+  // 2) Wikipedia summary of the exact topic
+  try{
+    const r = await fetchWithTimeout("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(topic), {}, 20000);
+    if(r.ok){
+      const d = await r.json();
+      if(d && d.content_urls && d.content_urls.desktop) add(d.title, d.content_urls.desktop.page, d.extract || "");
+    }
+  }catch(e){ log("Wikipedia summary: "+e.message, "t-err"); }
+  // 3) DuckDuckGo Instant Answer
+  try{
+    const r = await fetchWithTimeout("https://api.duckduckgo.com/?q="+encodeURIComponent(topic)+"&format=json&no_html=1&skip_disambig=1", {}, 20000);
+    if(r.ok){
+      const d = await r.json();
+      if(d.AbstractText && d.AbstractURL) add(d.Heading || d.AbstractSource || "DuckDuckGo", d.AbstractURL, d.AbstractText);
+      (d.RelatedTopics||[]).slice(0,5).forEach(rt=>{
+        if(rt && rt.FirstURL) add(rt.Text ? rt.Text.split(" — ")[0].slice(0,80) : rt.FirstURL, rt.FirstURL, rt.Text||"");
+      });
+    }
+  }catch(e){ log("DuckDuckGo: "+e.message, "t-err"); }
+  return found;
+}
+
+/* ---------- Rendering ---------- */
+function renderSteps(){
+  const list = $("stepList");
+  const names = {topic:"1", ideas:"2", duration:"3", research:"4", script:"5", scenes:"6", images:"7", voice:"8", files:"9", thumb:"10", publish:"11"};
+  const labels = {topic:t("topicTitle"), ideas:t("ideasTitle"), duration:t("durTitle"), research:t("resTitle"), script:t("scriptTitle"), scenes:t("scenesTitle"), images:t("imgTitle"), voice:t("voiceTitle"), files:t("filesTitle"), thumb:t("thumbTitle"), publish:t("pubTitle")};
+  list.innerHTML = STEPS.map(s=>{
+    const badge = $("badge-"+s.id);
+    const st = badge ? (badge.dataset.status || "waiting") : "waiting";
+    return '<div class="step-item" data-step="'+s.id+'" data-status="'+st+'" onclick="document.getElementById(\''+s.sec+'\').scrollIntoView({behavior:\'smooth\'})"><span class="num">'+names[s.id]+'</span><span>'+esc(labels[s.id])+'</span><span class="dot"></span></div>';
+  }).join("");
+}
+
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = (lang==="ar" ? "rtl" : "ltr");
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent = t(el.getAttribute("data-i18n")); });
+  $("btnLang").textContent = (lang==="ar" ? "EN 🌐" : "عربي 🌐");
+  renderSteps(); renderDurInfo(); renderSources(); renderIdeas(); renderScenesTable(); renderVoiceList(); renderPublish();
+  localStorage.setItem(LS_LANG, lang);
+}
+
+function renderDurInfo(){
+  const min = state.durationMin;
+  $("durInfo").innerHTML = (lang==="ar"
+    ? "🎯 الهدف: <b>"+wordsFor(min)+" كلمة</b> تقريباً (~150 كلمة/دقيقة) • <b>"+scenesFor(min)+" مشهد</b> تقريباً (~6 مشاهد/دقيقة) • الهوك مشهد مستقل خارج المدة."
+    : "🎯 Target: <b>~"+wordsFor(min)+" words</b> (~150 wpm) • <b>~"+scenesFor(min)+" scenes</b> (~6/min) • the hook is a standalone scene outside the target duration.");
+  document.querySelectorAll(".dur-card").forEach(c=>c.classList.toggle("selected", parseInt(c.dataset.min,10)===min));
+}
+
+function renderIdeas(){
+  const grid = $("ideasGrid");
+  if(!state.ideas.length){ grid.innerHTML = ""; return; }
+  grid.innerHTML = state.ideas.map((idea,i)=>{
+    const sel = state.selectedIdea && state.selectedIdea.id === idea.id;
+    return '<div class="idea-card'+(sel?" selected":"")+'" data-idea="'+i+'">'
+      + '<h3>'+esc(idea.id)+'. '+esc(idea.title)+'</h3>'
+      + '<div class="hook">🎣 '+esc(idea.hook_line||"")+'</div>'
+      + '<p>'+esc(idea.one_sentence_answer||"")+'</p>'
+      + '<div class="mech"><b>Mechanisms:</b> '+esc((idea.mechanisms||[]).join(" • "))+'</div>'
+      + '<div class="mech"><b>Experiment:</b> '+esc(idea.experiment||"")+'</div>'
+      + '</div>';
+  }).join("");
+  grid.querySelectorAll(".idea-card").forEach(card=>{
+    card.addEventListener("click", ()=>{
+      state.selectedIdea = state.ideas[parseInt(card.dataset.idea,10)];
+      $("btnConfirmIdea").disabled = false;
+      renderIdeas();
+      setStatus("ideasStatus", (lang==="ar"?"اخترت: <b>":"Selected: <b>")+esc(state.selectedIdea.title)+"</b>");
+    });
+  });
+  const box = $("selectedIdeaBox");
+  if(state.selectedIdea && state.ideaConfirmed){
+    box.innerHTML = '<div class="okbox">✅ '+(lang==="ar"?"الفكرة المختارة: ":"Selected idea: ")+'<b>'+esc(state.selectedIdea.title)+'</b></div>';
+  } else box.innerHTML = "";
+}
+
+function renderSources(){
+  const list = $("sourcesList");
+  if(!state.sources.length){
+    list.innerHTML = '<div class="empty-note">'+(lang==="ar"?"لا توجد مصادر بعد — ابحث أو أضف مصدراً يدوياً.":"No sources yet — search or add one manually.")+'</div>';
+    return;
+  }
+  list.innerHTML = state.sources.map((s,i)=>
+    '<div class="src-item"><input type="checkbox" data-src="'+i+'"'+(s.selected?" checked":"")+' title="use in script">'
+    + '<div class="src-body"><div class="src-title">'+esc(s.title)+'</div>'
+    + '<div class="src-url">'+esc(s.url)+'</div>'
+    + (s.snippet ? '<div class="src-snip">'+esc(s.snippet.slice(0,300))+'</div>' : '')
+    + '</div><button class="src-del" data-del="'+i+'" title="remove">✕</button></div>'
+  ).join("");
+  list.querySelectorAll("[data-src]").forEach(cb=>cb.addEventListener("change", ()=>{ state.sources[parseInt(cb.dataset.src,10)].selected = cb.checked; autosave(); }));
+  list.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click", ()=>{ state.sources.splice(parseInt(b.dataset.del,10),1); renderSources(); autosave(); }));
+}
+
+function selectedSources(){ return state.sources.filter(s=>s.selected); }
+function sourcesTextForLLM(){
+  const sel = selectedSources();
+  if(!sel.length) return "(No sources provided. Write the script using only well-established, general psychology knowledge, and do NOT cite specific studies, numbers, or institutions you cannot verify.)";
+  return sel.map((s,i)=>"["+(i+1)+"] "+s.title+" — "+s.url+"\n"+(s.snippet||"")).join("\n\n");
+}
+
+function renderScript(){
+  const out = $("scriptOut"), meta = $("scriptMeta");
+  if(!state.script){ out.innerHTML=""; meta.innerHTML=""; return; }
+  const sc = state.script;
+  let html = "";
+  (sc.sections||[]).forEach(sec=>{ html += "<h4>"+esc(sec.name)+" ("+(sec.est_seconds||"?")+"s)</h4>" + esc(sec.text||"") + "\n\n"; });
+  out.innerHTML = html || esc(sc.script_text||"");
+  const shorts = (sc.shorts||[]).map((sh,i)=>"<b>"+(i+1)+". "+esc(sh.title||"")+"</b><br>"+esc((sh.start_section||"")+" → "+(sh.end_section||""))+"<br><span style='color:var(--muted)'>"+esc(sh.hook_line||"")+"</span>").join("<br><br>");
+  meta.innerHTML =
+    '<div class="meta-box"><h4>📌 Title</h4><div class="val">'+esc(sc.title||"")+'</div></div>'
+    + '<div class="meta-box"><h4>📝 Description</h4><div class="val">'+esc(sc.description||"")+'</div></div>'
+    + '<div class="meta-box"><h4>🏷 Tags</h4><div class="val">'+esc((sc.tags||[]).join(", "))+'</div></div>'
+    + '<div class="meta-box"><h4>🖼 Thumbnail question</h4><div class="val">'+esc(sc.thumbnail_question||"")+'</div></div>'
+    + '<div class="meta-box" style="grid-column:1/-1"><h4>📱 Shorts (3)</h4><div class="val">'+shorts+'</div></div>';
+  if(sc.thumbnail_question) $("thumbTextInput").value = sc.thumbnail_question;
+}
+
+function renderScenesTable(){
+  const body = $("scenesBody");
+  if(!state.scenes.length){ body.innerHTML = '<tr><td colspan="6" style="color:var(--muted2)">—</td></tr>'; return; }
+  body.innerHTML = state.scenes.map((sc,i)=>{
+    const img = sc.imgUrl
+      ? '<img class="scene-img" src="'+esc(sc.imgUrl)+'" alt="scene '+sc.scene_no+'">'
+      : '<div class="scene-img-ph">'+(sc.imgStatus==="failed"?"❌ failed":sc.imgStatus==="running"?"⏳…":"—")+'</div>';
+    const stCls = sc.imgStatus==="done"?"st-ok":sc.imgStatus==="failed"?"st-err":sc.imgStatus==="running"?"st-run":"st-wait";
+    const stTxt = sc.imgStatus==="done"?(lang==="ar"?"صورة جاهزة":"image ready"):sc.imgStatus==="failed"?(lang==="ar"?"فشلت":"failed"):sc.imgStatus==="running"?(lang==="ar"?"جارية…":"loading…"):(lang==="ar"?"بانتظار":"waiting");
+    return '<tr><td><b>'+sc.scene_no+'</b></td>'
+      + '<td><div class="en">'+esc(sc.voiceover_text||"")+'</div>'+(sc.sfx?'<div style="color:var(--muted2);font-size:12px">🔊 '+esc(sc.sfx)+'</div>':"")+'</td>'
+      + '<td>'+img+'</td>'
+      + '<td>'+(sc.est_duration_s||"?")+'s</td>'
+      + '<td><span class="st '+stCls+'">'+stTxt+'</span></td>'
+      + '<td>'+(sc.imgStatus==="failed"?'<button class="btn ghost small" data-retry-img="'+i+'">🔄</button>':"")+'</td></tr>';
+  }).join("");
+  body.querySelectorAll("[data-retry-img]").forEach(b=>b.addEventListener("click", ()=>generateImageForScene(parseInt(b.dataset.retryImg,10))));
+  renderGallery();
+}
+
+function renderGallery(){
+  const g = $("gallery");
+  const withImg = state.scenes.filter(s=>s.imgUrl);
+  if(!withImg.length){ g.innerHTML=""; return; }
+  g.innerHTML = withImg.map(s=>'<div class="g-item"><img src="'+esc(s.imgUrl)+'" alt="scene '+s.scene_no+'"><div class="g-cap"><span>Scene '+s.scene_no+'</span><a href="'+esc(s.imgUrl)+'" target="_blank" rel="noopener">↗</a></div></div>').join("");
+}
+
+function renderVoiceList(){
+  const box = $("voiceList");
+  if(!state.scenes.length){ box.innerHTML=""; return; }
+  box.innerHTML = state.scenes.map((sc,i)=>
+    '<div class="src-item"><div class="src-body"><div class="src-title">Scene '+sc.scene_no+' — '+esc((sc.voiceover_text||"").slice(0,90))+'…</div>'
+    + '<div class="src-snip" style="direction:ltr;text-align:left">'+esc(sc.voiceover_text||"")+'</div></div>'
+    + '<button class="btn ghost small" data-preview-voice="'+i+'">▶ '+(lang==="ar"?"معاينة":"Preview")+'</button></div>'
+  ).join("");
+  box.querySelectorAll("[data-preview-voice]").forEach(b=>b.addEventListener("click", ()=>{
+    const sc = state.scenes[parseInt(b.dataset.previewVoice,10)];
+    previewVoice(sc.voiceover_text||"");
+  }));
+}
+
+function previewVoice(text){
+  if(!("speechSynthesis" in window)){ alert(lang==="ar"?"متصفحك لا يدعم معاينة الصوت.":"Your browser does not support voice preview."); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US"; u.rate = 0.95;
+  const v = window.speechSynthesis.getVoices().find(v=>v.lang && v.lang.toLowerCase().startsWith("en-us") && /male|david|guy|christ/i.test(v.name));
+  if(v) u.voice = v;
+  window.speechSynthesis.speak(u);
+  log(lang==="ar"?"▶ معاينة صوت المتصفح (ليست Christ)":"▶ Browser voice preview (NOT Christ)");
+}
+
+function renderPublish(){
+  const box = $("publishOut");
+  if(!state.script){ box.innerHTML = '<div class="empty-note">'+(lang==="ar"?"باكدج النشر يظهر هنا بعد كتابة السكريبت.":"The publishing package appears here after the script is written.")+'</div>'; return; }
+  const sc = state.script;
+  function row(label, value, id){
+    return '<div class="copy-row"><div class="val" id="'+id+'">'+esc(value||"")+'</div><button class="btn ghost small copy-btn" data-copy="'+id+'">📋 '+(lang==="ar"?"نسخ":"Copy")+'</button></div>';
+  }
+  const pinned = (lang==="ar"?"شاهد الفيديو الكامل هنا: [الصق رابط الفيديو بعد الرفع]\nفيديو مرتبط: [الصق رابط فيديو مرتبط]\n\n":"Watch the full video here: [paste the video link after upload]\nRelated video: [paste a related video link]\n\n")
+    + "Full video: [PASTE VIDEO URL] | Related: [PASTE RELATED VIDEO URL]";
+  let html = '<h4 style="font-size:13px;color:var(--muted);margin-bottom:6px">📌 '+(lang==="ar"?"العنوان":"Title")+'</h4>' + row("title", sc.title||"", "pubTitleVal")
+    + '<h4 style="font-size:13px;color:var(--muted);margin:12px 0 6px">📝 '+(lang==="ar"?"الوصف":"Description")+'</h4>' + row("desc", sc.description||"", "pubDescVal")
+    + '<h4 style="font-size:13px;color:var(--muted);margin:12px 0 6px">🏷 '+(lang==="ar"?"التاجز":"Tags")+'</h4>' + row("tags", (sc.tags||[]).join(", "), "pubTagsVal")
+    + '<h4 style="font-size:13px;color:var(--muted);margin:12px 0 6px">🖼 '+(lang==="ar"?"سؤال المصغرة":"Thumbnail question")+'</h4>' + row("thumbq", sc.thumbnail_question||"", "pubThumbQVal")
+    + '<h4 style="font-size:13px;color:var(--muted);margin:12px 0 6px">📱 '+(lang==="ar"?"الشورتس (3)":"Shorts (3)")+'</h4>'
+    + (sc.shorts||[]).map((sh,i)=>'<div class="shorts-card"><h4>'+(i+1)+'. '+esc(sh.title||"")+'</h4><p>'+esc((sh.start_section||"")+" → "+(sh.end_section||""))+' • 🎣 '+esc(sh.hook_line||"")+'</p></div>').join("")
+    + '<h4 style="font-size:13px;color:var(--muted);margin:12px 0 6px">📌 '+(lang==="ar"?"التعليق المثبّت للشورتس":"Pinned comment for Shorts")+'</h4>' + row("pinned", pinned, "pubPinnedVal");
+  box.innerHTML = html;
+  box.querySelectorAll(".copy-btn").forEach(b=>b.addEventListener("click", ()=>{
+    const el = $(b.dataset.copy);
+    const txt = el ? el.textContent : "";
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(()=>{ b.textContent = "✅ "+(lang==="ar"?"تم النسخ":"Copied"); setTimeout(()=>{ b.textContent = "📋 "+(lang==="ar"?"نسخ":"Copy"); }, 1500); }); }
+    else{ const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); }
+  }));
+}
+
+/* ---------- Projects (localStorage) ---------- */
+function serializeProject(){
+  return {id: state.projectId || ("p"+Date.now()), name: state.projectName || state.topic || "Untitled", savedAt: new Date().toISOString(),
+    topic: state.topic, exclude: state.exclude, ideas: state.ideas, selectedIdea: state.selectedIdea, ideaConfirmed: state.ideaConfirmed,
+    durationMin: state.durationMin, outfit: state.outfit, sources: state.sources, researchSkipped: state.researchSkipped,
+    script: state.script, scriptApproved: state.scriptApproved, scenes: state.scenes, thumbBaseUrl: state.thumbBaseUrl};
+}
+function autosave(){
+  if(!state.topic && !state.ideas.length) return;
+  saveJSON(LS_CURRENT, serializeProject());
+}
+function saveProject(){
+  const projects = loadJSON(LS_PROJECTS, []);
+  const p = serializeProject();
+  const idx = projects.findIndex(x=>x.id===p.id);
+  if(idx>=0) projects[idx]=p; else projects.unshift(p);
+  saveJSON(LS_PROJECTS, projects);
+  state.projectId = p.id; state.projectName = p.name;
+  renderProjectList();
+  log((lang==="ar"?"💾 حُفظ المشروع: ":"💾 Project saved: ")+p.name, "t-ok");
+}
+function renderProjectList(){
+  const projects = loadJSON(LS_PROJECTS, []);
+  const list = $("projectList");
+  if(!projects.length){ list.innerHTML = '<div class="empty-note">'+t("noProjects")+'</div>'; return; }
+  list.innerHTML = projects.map(p=>'<div class="project-item" data-load="'+p.id+'"><span class="pname">🧠 '+esc(p.name)+'</span><span style="color:var(--muted2);font-size:11px">'+esc((p.savedAt||"").slice(0,10))+'</span><button class="del" data-del-proj="'+p.id+'" title="delete">✕</button></div>').join("");
+  list.querySelectorAll("[data-load]").forEach(el=>el.addEventListener("click", (e)=>{
+    if(e.target.dataset.delProj) return;
+    loadProject(el.dataset.load);
+  }));
+  list.querySelectorAll("[data-del-proj]").forEach(b=>b.addEventListener("click", (e)=>{
+    e.stopPropagation();
+    const projects2 = loadJSON(LS_PROJECTS, []).filter(x=>x.id!==b.dataset.delProj);
+    saveJSON(LS_PROJECTS, projects2); renderProjectList();
+  }));
+}
+function loadProject(id){
+  const p = (loadJSON(LS_PROJECTS, [])).find(x=>x.id===id);
+  if(!p) return;
+  state.topic=p.topic||""; state.exclude=p.exclude||""; state.ideas=p.ideas||[]; state.selectedIdea=p.selectedIdea||null; state.ideaConfirmed=!!p.ideaConfirmed;
+  state.durationMin=p.durationMin||5; state.outfit=p.outfit||state.outfit; state.sources=p.sources||[]; state.researchSkipped=!!p.researchSkipped;
+  state.script=p.script||null; state.scriptApproved=!!p.scriptApproved; state.scenes=p.scenes||[]; state.thumbBaseUrl=p.thumbBaseUrl||null;
+  state.projectId=p.id; state.projectName=p.name||"";
+  $("topicInput").value=state.topic; $("excludeInput").value=state.exclude; $("outfitInput").value=state.outfit;
+  if(state.ideas.length){ setStep("ideas","done"); $("btnConfirmIdea").disabled = !state.selectedIdea; }
+  if(state.ideaConfirmed) setStep("duration","done");
+  if(state.sources.length || state.researchSkipped) setStep("research","done");
+  if(state.script){ setStep("script", state.scriptApproved?"done":"waiting-approval"); $("btnApproveScript").disabled=false; $("btnContinueNoApprove").disabled=false; }
+  if(state.scenes.length){ setStep("scenes","done"); $("btnDownloadScenesJson").disabled=false; }
+  if(state.scenes.some(s=>s.imgUrl)) setStep("images","done");
+  renderIdeas(); renderDurInfo(); renderSources(); renderScript(); renderScenesTable(); renderVoiceList(); renderPublish();
+  updateFileButtons();
+  log((lang==="ar"?"📂 فُتح المشروع: ":"📂 Project opened: ")+p.name, "t-ok");
+  document.getElementById("sec-topic").scrollIntoView({behavior:"smooth"});
+}
+function newProject(){
+  state = {topic:"", exclude:"", ideas:[], selectedIdea:null, ideaConfirmed:false, durationMin:5, outfit:"wearing a navy hoodie and grey jeans", sources:[], researchSkipped:false, script:null, scriptApproved:false, scenes:[], thumbBaseUrl:null, projectId:null, projectName:"", running:false, stopRequested:false};
+  ["topic","ideas","duration","research","script","scenes","images","voice","files","thumb","publish"].forEach(s=>setStep(s,"waiting"));
+  $("topicInput").value=""; $("excludeInput").value=""; $("outfitInput").value=state.outfit;
+  $("ideasGrid").innerHTML=""; $("selectedIdeaBox").innerHTML=""; $("sourcesList").innerHTML=""; $("scriptOut").innerHTML=""; $("scriptMeta").innerHTML=""; $("gallery").innerHTML=""; $("voiceList").innerHTML=""; $("publishOut").innerHTML="";
+  $("btnConfirmIdea").disabled=true; $("btnApproveScript").disabled=true; $("btnContinueNoApprove").disabled=true; $("btnDownloadScenesJson").disabled=true; $("btnDownloadThumb").disabled=true;
+  ["topicStatus","ideasStatus","researchStatus","scriptStatus","scenesStatus","imagesStatus","filesStatus","thumbStatus","connStatus"].forEach(id=>setStatus(id,""));
+  setProgress(0,0,""); renderIdeas(); renderDurInfo(); renderSources(); renderScenesTable(); renderVoiceList(); renderPublish();
+  localStorage.removeItem(LS_CURRENT);
+}
+function updateFileButtons(){
+  const has = state.scenes.length>0;
+  ["btnDownloadAss","btnDownloadFfmpeg","btnDownloadWan","btnDownloadScriptTxt","btnExportVoice","btnExportVoiceAll"].forEach(id=>{ const el=$(id); if(el) el.disabled=!has; });
+}
+
+/* ---------- Pipeline steps ---------- */
+function fill(tpl, map){ let s = tpl; for(const k in map){ s = s.split("{{"+k+"}}").join(map[k]); } return s; }
+
+async function genIdeas(){
+  const topic = $("topicInput").value.trim();
+  if(!topic){ setStatus("topicStatus", '<span style="color:var(--red)">'+(lang==="ar"?"اكتب الموضوع الأول.":"Type a topic first.")+'</span>'); $("topicInput").focus(); return; }
+  state.topic = topic; state.exclude = $("excludeInput").value.trim();
+  setStep("topic","running"); setStep("ideas","running");
+  setStatus("topicStatus", lang==="ar"?"⏳ جارٍ توليد 10 أفكار…":"⏳ Generating 10 ideas…");
+  try{
+    const prompt = fill(PROMPT_IDEAS, {TOPIC: topic, EXCLUDE: state.exclude || "(none)", DURATION: String(state.durationMin)});
+    const {data} = await callLLMJSON("You are the creative director of MindWhy. Reply with JSON only.", prompt, "Ideas");
+    if(!Array.isArray(data) || data.length < 1) throw new Error(lang==="ar"?"الرد لم يحتوِ على أفكار.":"Reply contained no ideas.");
+    state.ideas = data.slice(0,10); state.selectedIdea = null; state.ideaConfirmed = false;
+    $("btnConfirmIdea").disabled = true;
+    renderIdeas();
+    setStep("topic","done"); setStep("ideas","done");
+    setStatus("topicStatus", "✅ "+(lang==="ar"?"تم توليد ":"Generated ")+state.ideas.length+(lang==="ar"?" أفكار — اختار واحدة من الأسفل.":" ideas — pick one below."));
+    setStatus("ideasStatus", "");
+    log("Ideas: "+state.ideas.length+" generated", "t-ok");
+    document.getElementById("sec-ideas").scrollIntoView({behavior:"smooth"});
+    autosave();
+  }catch(e){
+    setStep("ideas","failed");
+    setStatus("topicStatus", "");
+    setStatus("ideasStatus", '<div class="errbox">❌ '+(lang==="ar"?"فشل توليد الأفكار: ":"Idea generation failed: ")+esc(e.message)+'</div>');
+    if(e.raw) log("RAW REPLY:\n"+String(e.raw).slice(0,4000), "t-err");
+    log("Ideas failed: "+e.message, "t-err");
+  }
+}
+
+async function runResearchStep(){
+  const topic = state.topic || $("topicInput").value.trim();
+  if(!topic){ setStatus("researchStatus", '<span style="color:var(--red)">'+(lang==="ar"?"اكتب الموضوع الأول.":"Type a topic first.")+'</span>'); return false; }
+  state.topic = topic;
+  setStep("research","running");
+  setStatus("researchStatus", lang==="ar"?"⏳ جارٍ البحث في ويكيبيديا وDuckDuckGo…":"⏳ Searching Wikipedia and DuckDuckGo…");
+  const found = await researchTopic(topic);
+  const existing = new Set(state.sources.map(s=>s.url));
+  found.forEach(s=>{ if(!existing.has(s.url)) state.sources.push(s); });
+  renderSources();
+  if(!state.sources.length){
+    setStep("research","failed");
+    setStatus("researchStatus", '<div class="warnbox">⚠️ '+(lang==="ar"?"لم أجد أي مصادر حقيقية لهذا الموضوع من ويكيبيديا أو DuckDuckGo. لم أخترع أي مصدر — أضف مصادر يدوياً من الأسفل، أو تخطَّ البحث وسيكتب السكريبت بمعرفة عامة فقط وبدون الاستشهاد بدراسات محددة.":"No real sources found on Wikipedia or DuckDuckGo for this topic. No source was invented — add sources manually below, or skip research and the script will use general knowledge only, without citing specific studies.")+'</div>');
+    log("Research: 0 sources found", "t-err");
+    return false;
+  }
+  setStep("research","done");
+  setStatus("researchStatus", "✅ "+(lang==="ar"?"وجدت ":"Found ")+state.sources.length+(lang==="ar"?" مصادر — علّم على المصادر التي تريد استخدامها في السكريبت.":" sources — tick the ones to use in the script."));
+  log("Research: "+state.sources.length+" sources", "t-ok");
+  autosave();
+  return true;
+}
+
+async function runScriptStep(){
+  if(!state.selectedIdea){ setStatus("scriptStatus", '<span style="color:var(--red)">'+(lang==="ar"?"اختار فكرة أولاً (الخطوة 2).":"Pick an idea first (step 2).")+'</span>'); return false; }
+  setStep("script","running");
+  setStatus("scriptStatus", lang==="ar"?"⏳ جارٍ كتابة السكريبت وباكدج النشر… (قد يأخذ 30-60 ثانية)":"⏳ Writing the script and publishing package… (may take 30-60s)");
+  try{
+    const prompt = fill(PROMPT_SCRIPT, {
+      IDEA_JSON: JSON.stringify(state.selectedIdea),
+      SOURCES: sourcesTextForLLM(),
+      DURATION: String(state.durationMin),
+      WORDS: String(wordsFor(state.durationMin))
+    });
+    const {data} = await callLLMJSON("You are the scriptwriter of MindWhy. Reply with JSON only.", prompt, "Script");
+    if(!data || !data.script_text) throw new Error(lang==="ar"?"الرد لم يحتوِ على سكريبت.":"Reply contained no script.");
+    state.script = data; state.scriptApproved = false;
+    renderScript(); renderPublish();
+    setStep("script","waiting-approval");
+    $("btnApproveScript").disabled = false; $("btnContinueNoApprove").disabled = false;
+    setStatus("scriptStatus", "✋ "+(lang==="ar"?"السكريبت جاهز — راجعه فوق، وبعدين دوس «اعتمد السكريبت» عشان المشاهد تتقسّم.":"Script ready — review it above, then press “Approve the script” so scenes can be split."));
+    log("Script written: ~"+(data.script_text.split(/\s+/).length)+" words", "t-ok");
+    document.getElementById("sec-script").scrollIntoView({behavior:"smooth"});
+    autosave();
+    return true;
+  }catch(e){
+    setStep("script","failed");
+    setStatus("scriptStatus", '<div class="errbox">❌ '+(lang==="ar"?"فشلت كتابة السكريبت: ":"Script writing failed: ")+esc(e.message)+'</div>');
+    if(e.raw) log("RAW REPLY:\n"+String(e.raw).slice(0,4000), "t-err");
+    log("Script failed: "+e.message, "t-err");
+    return false;
+  }
+}
+
+let approvalResolve = null;
+function waitForApproval(){ return new Promise(res=>{ approvalResolve = res; }); }
+function approveScript(approved){
+  state.scriptApproved = true;
+  setStep("script","done");
+  setStatus("scriptStatus", approved
+    ? "✅ "+(lang==="ar"?"تم اعتماد السكريبت.":"Script approved.")
+    : "⏭ "+(lang==="ar"?"تمت المتابعة بدون اعتماد رسمي — السكريبت كما هو.":"Continued without formal approval — script as-is."));
+  if(approvalResolve){ const r = approvalResolve; approvalResolve = null; r(true); }
+  autosave();
+}
+
+function splitSentences(text){
+  const m = String(text||"").match(/[^.!?]+[.!?]+["'”)]?\s*/g);
+  return (m && m.length) ? m.map(s=>s.trim()) : [String(text||"")];
+}
+function estimateSeconds(text){ const w = String(text||"").split(/\s+/).filter(Boolean).length; return Math.max(3, Math.round(w/2.5)); }
+
+async function runScenesStep(){
+  if(!state.script){ setStatus("scenesStatus", '<span style="color:var(--red)">'+(lang==="ar"?"اكتب السكريبت أولاً (الخطوة 5).":"Write the script first (step 5).")+'</span>'); return false; }
+  setStep("scenes","running");
+  const sections = (state.script.sections && state.script.sections.length)
+    ? state.script.sections
+    : [{name:"SCRIPT", text: state.script.script_text || "", est_seconds: estimateSeconds(state.script.script_text)}];
+  const totalTarget = scenesFor(state.durationMin);
+  const totalSec = sections.reduce((a,s)=>a + (s.est_seconds || estimateSeconds(s.text)), 0) || 1;
+  // Build jobs: one LLM call per section chunk, max 10 scenes per call.
+  const jobs = [];
+  let nextNo = 1;
+  sections.forEach((sec, si)=>{
+    const secSec = sec.est_seconds || estimateSeconds(sec.text);
+    let n = Math.max(1, Math.round(totalTarget * secSec / totalSec));
+    const sentences = splitSentences(sec.text);
+    // split long sections so no call exceeds 10 scenes
+    let remaining = n, sentIdx = 0;
+    while(remaining > 0){
+      const take = Math.min(10, remaining);
+      const perSent = Math.max(1, Math.ceil(sentences.length / Math.ceil(n/10)));
+      const chunkSent = sentences.slice(sentIdx, sentIdx + perSent * take);
+      sentIdx += perSent * take;
+      const chunkText = chunkSent.join(" ") || sec.text;
+      jobs.push({sectionIndex: si, sectionName: sec.name, sectionCount: sections.length, text: chunkText, count: take, startNo: nextNo});
+      nextNo += take; remaining -= take;
+      if(sentIdx >= sentences.length && remaining > 0){ // ran out of sentences; fold remainder into last job
+        jobs[jobs.length-1].count += remaining; remaining = 0;
+      }
+    }
+  });
+  setStatus("scenesStatus", lang==="ar"?("⏳ تقسيم "+sections.length+" أقسام إلى ~"+totalTarget+" مشهد في "+jobs.length+" طلبات…"):("⏳ Splitting "+sections.length+" sections into ~"+totalTarget+" scenes in "+jobs.length+" requests…"));
+  const allScenes = [];
+  try{
+    for(let j=0;j<jobs.length;j++){
+      if(state.stopRequested) throw new Error("stopped");
+      const job = jobs[j];
+      setProgress(j, jobs.length, lang==="ar"?("تقسيم المشاهد — طلب "+(j+1)+" من "+jobs.length):("Splitting scenes — request "+(j+1)+" of "+jobs.length));
+      const prompt = fill(PROMPT_SCENES, {
+        SECTION_JSON: JSON.stringify({name: job.sectionName, text: job.text}),
+        SECTION_NAME: job.sectionName, SECTION_INDEX: String(job.sectionIndex+1), SECTION_COUNT: String(job.sectionCount),
+        SCENE_START: String(job.startNo), SCENE_END: String(job.startNo + job.count - 1), SCENE_COUNT: String(job.count),
+        CHARACTER_LOCK: CHARACTER_LOCK, OUTFIT: state.outfit
+      });
+      const {data} = await callLLMJSON("You are the scene planner of MindWhy. Reply with JSON only.", prompt, "Scenes "+(j+1)+"/"+jobs.length);
+      if(!Array.isArray(data) || !data.length) throw new Error((lang==="ar"?"قسم ":"Section ")+job.sectionName+(lang==="ar"?" لم يرجع مشاهد.":" returned no scenes."));
+      data.forEach((sc, k)=>{
+        allScenes.push({
+          scene_no: job.startNo + k,
+          voiceover_text: sc.voiceover_text || "",
+          image_prompt: sc.image_prompt || "",
+          est_duration_s: sc.est_duration_s || 7,
+          sfx: sc.sfx || null,
+          subtitle_text: sc.subtitle_text || sc.voiceover_text || "",
+          imgUrl: null, imgStatus: "waiting",
+          wanPrompt: "Animate this image into a short video clip: " + (sc.voiceover_text||"") + " — subtle camera movement, the stickman moves naturally, keep the character and outfit identical, 16:9, hand-drawn style, cinematic lighting."
+        });
+      });
+      state.scenes = allScenes.slice();
+      renderScenesTable(); renderVoiceList(); updateFileButtons();
+      if(j < jobs.length-1) await llmGap();
+    }
+    setStep("scenes","done");
+    setStatus("scenesStatus", "✅ "+(lang==="ar"?"تم تقسيم ":"Split into ")+allScenes.length+(lang==="ar"?" مشهد.":" scenes."));
+    log("Scenes: "+allScenes.length+" total", "t-ok");
+    autosave();
+    return true;
+  }catch(e){
+    if(e.message==="stopped"){ setStep("scenes","failed"); setStatus("scenesStatus", lang==="ar"?"⏹ تم الإيقاف.":"Stopped."); return false; }
+    setStep("scenes","failed");
+    setStatus("scenesStatus", '<div class="errbox">❌ '+(lang==="ar"?"فشل تقسيم المشاهد: ":"Scene split failed: ")+esc(e.message)+(allScenes.length?("<br>"+(lang==="ar"?"تم حفظ ":"Saved ")+allScenes.length+(lang==="ar"?" مشهد قبل الفشل — يمكنك إعادة المحاولة.":" scenes before the failure — you can retry.")):"")+'</div>');
+    if(e.raw) log("RAW REPLY:\n"+String(e.raw).slice(0,4000), "t-err");
+    log("Scenes failed: "+e.message, "t-err");
+    return false;
+  }
+}
+
+/* ---------- Images (Pollinations Flux) ---------- */
+function imageURLFor(prompt, seed){
+  return "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) + "?width=1280&height=720&model=flux&nologo=true&seed=" + (seed || 7);
+}
+function loadImageWithTimeout(url, timeoutMs){
+  return new Promise((resolve, reject)=>{
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    const timer = setTimeout(()=>{ img.src=""; reject(new Error("image timeout ("+Math.round(timeoutMs/1000)+"s)")); }, timeoutMs);
+    img.onload = ()=>{ clearTimeout(timer); resolve(img); };
+    img.onerror = ()=>{ clearTimeout(timer); reject(new Error("image failed to load")); };
+    img.src = url;
+  });
+}
+async function generateImageForScene(i){
+  const sc = state.scenes[i];
+  if(!sc) return false;
+  sc.imgStatus = "running"; renderScenesTable();
+  const url = imageURLFor(sc.image_prompt, 1000 + sc.scene_no);
+  try{
+    await loadImageWithTimeout(url, 120000);
+    sc.imgUrl = url; sc.imgStatus = "done";
+    renderScenesTable(); autosave();
+    return true;
+  }catch(e){
+    sc.imgStatus = "failed"; renderScenesTable();
+    log("Image scene "+sc.scene_no+" failed: "+e.message, "t-err");
+    return false;
+  }
+}
+async function runImagesStep(){
+  if(!state.scenes.length){ setStatus("imagesStatus", '<span style="color:var(--red)">'+(lang==="ar"?"قسّم المشاهد أولاً (الخطوة 6).":"Split the scenes first (step 6).")+'</span>'); return false; }
+  setStep("images","running");
+  const total = state.scenes.length;
+  let done = 0, failed = 0;
+  for(let start=0; start<total; start+=10){
+    if(state.stopRequested){ setStep("images","failed"); setStatus("imagesStatus", lang==="ar"?"⏹ تم الإيقاف.":"Stopped."); return false; }
+    const batch = state.scenes.slice(start, Math.min(start+10, total));
+    setStatus("imagesStatus", (lang==="ar"?"⏳ دفعة ":"⏳ Batch ")+(Math.floor(start/10)+1)+" / "+Math.ceil(total/10)+" — "+(lang==="ar"?"جارٍ توليد ":"generating ")+batch.length+(lang==="ar"?" صور…":" images…"));
+    const results = await Promise.all(batch.map(sc=>generateImageForScene(state.scenes.indexOf(sc))));
+    results.forEach(ok=>{ if(ok) done++; else failed++; });
+    setProgress(done, total, lang==="ar"?"صور المشاهد":"Scene images");
+    if(start+10 < total){ setStatus("imagesStatus", (lang==="ar"?"⏳ انتظار 5 ثواني قبل الدفعة التالية…":"⏳ Waiting 5s before the next batch…")); await sleep(5000); }
+  }
+  if(failed>0){ setStep("images","failed"); setStatus("imagesStatus", '<div class="warnbox">⚠️ '+(lang==="ar"?"تم توليد ":"Generated ")+done+(lang==="ar"?" صورة، وفشلت ":" images, ")+failed+(lang==="ar"?" صورة — دوس زر الإعادة بجانب كل مشهد فاشل.":" failed — use the retry button next to each failed scene.")+'</div>'); }
+  else { setStep("images","done"); setStatus("imagesStatus", "✅ "+(lang==="ar"?"تم توليد كل الصور: ":"All images generated: ")+done); }
+  log("Images: "+done+" done, "+failed+" failed", failed?"t-err":"t-ok");
+  autosave();
+  return failed===0;
+}
+
+/* ---------- Voiceover export ---------- */
+function voiceoverTextAll(){
+  return state.scenes.map(sc=>"=== Scene "+pad(sc.scene_no)+" ("+(sc.est_duration_s||7)+"s) ===\n"+(sc.voiceover_text||"")+"\n").join("\n");
+}
+function exportVoicePerScene(){
+  if(!state.scenes.length) return;
+  state.scenes.forEach((sc,i)=>{
+    setTimeout(()=>{
+      download("scene-"+pad(sc.scene_no)+".txt", (sc.voiceover_text||"")+"\n", "text/plain;charset=utf-8");
+    }, i*350);
+  });
+  setStep("voice","done");
+  log("Voiceover: exported "+state.scenes.length+" scene files", "t-ok");
+}
+function exportVoiceAll(){
+  if(!state.scenes.length) return;
+  download("voiceover.txt", voiceoverTextAll(), "text/plain;charset=utf-8");
+  setStep("voice","done");
+}
+
+/* ---------- Subtitles (.ass) + ffmpeg + Wan prompts ---------- */
+function assTime(sec){
+  sec = Math.max(0, sec);
+  const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = Math.floor(sec%60), cs = Math.floor((sec%1)*100);
+  return String(h)+":"+pad(m)+":"+pad(s)+"."+pad(cs);
+}
+function splitTwoLines(text){
+  const t = String(text||"").trim();
+  if(t.length <= 42) return t;
+  const words = t.split(/\s+/);
+  let l1 = "", l2 = "";
+  words.forEach(w=>{ if((l1+" "+w).trim().length <= 42 && !l2) l1 = (l1+" "+w).trim(); else l2 = (l2+" "+w).trim(); });
+  return l1 + "\\N" + l2;
+}
+function buildASS(){
+  let out = "[Script Info]\nTitle: MindWhy — " + (state.script && state.script.title ? state.script.title : state.topic) + "\nScriptType: v4.00+\nPlayResX: 1280\nPlayResY: 720\nScaledBorderAndShadow: yes\n\n";
+  out += "[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n";
+  out += "Style: Default,Arial,48,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,3,1,2,40,40,60,1\n\n";
+  out += "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n";
+  let t = 0;
+  state.scenes.forEach(sc=>{
+    const dur = sc.est_duration_s || 7;
+    out += "Dialogue: 0,"+assTime(t)+","+assTime(t+dur)+",Default,,0,0,0,,"+splitTwoLines(sc.subtitle_text||sc.voiceover_text||"")+"\n";
+    t += dur;
+  });
+  return out;
+}
+function buildFfmpegScript(){
+  const n = state.scenes.length;
+  const lines = [];
+  lines.push("#!/bin/bash");
+  lines.push("# MindWhy Auto Studio — montage script");
+  lines.push("# Folder must contain: scene-01.mp4 ... scene-"+pad(n)+".mp4  (Wan 2.1 clips)");
+  lines.push("#                     voice-01.mp3 ... voice-"+pad(n)+".mp3  (TTSMaker Christ, voice 2599)");
+  lines.push("#                     subtitles.ass (generated by the app)");
+  lines.push("# Output: mindwhy-final-1080p.mp4 (1080p, subtitles burned, loudnorm ~-16.5 LUFS)");
+  lines.push("set -e");
+  lines.push("cd \"$(dirname \"$0\")\"");
+  lines.push("");
+  lines.push("# 1) Build concat lists");
+  lines.push("rm -f video_list.txt audio_list.txt");
+  for(let i=1;i<=n;i++){ lines.push("echo \"file 'scene-"+pad(i)+".mp4'\" >> video_list.txt"); lines.push("echo \"file 'voice-"+pad(i)+".mp3'\" >> audio_list.txt"); }
+  lines.push("");
+  lines.push("# 2) Concat video + audio, burn subtitles, normalize loudness");
+  lines.push("ffmpeg -y -f concat -safe 0 -i video_list.txt -f concat -safe 0 -i audio_list.txt \\");
+  lines.push("  -filter_complex \"[0:v]scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,subtitles=subtitles.ass[v]; [1:a]loudnorm=I=-16.5:TP=-1.5:LRA=11[a]\" \\");
+  lines.push("  -map \"[v]\" -map \"[a]\" -c:v libx264 -preset medium -crf 20 -c:a aac -b:a 128k -ar 48000 -shortest mindwhy-final-1080p.mp4");
+  lines.push("");
+  lines.push("echo \"Done: mindwhy-final-1080p.mp4\"");
+  lines.push("ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 mindwhy-final-1080p.mp4");
+  return lines.join("\n");
+}
+function buildWanPrompts(){
+  return state.scenes.map(sc=>
+    "=== Scene "+pad(sc.scene_no)+" ("+(sc.est_duration_s||7)+"s) ===\n"
+    + "Image: scene-"+pad(sc.scene_no)+".png (generated by the app)\n"
+    + "Motion prompt: "+sc.wanPrompt+"\n"
+    + "Voiceover: "+(sc.voiceover_text||"")+"\n"
+  ).join("\n");
+}
+
+/* ---------- Thumbnail ---------- */
+async function genThumbnail(){
+  const q = ($("thumbTextInput").value || (state.script && state.script.thumbnail_question) || "").trim();
+  if(!q){ setStatus("thumbStatus", '<span style="color:var(--red)">'+(lang==="ar"?"اكتب سؤال المصغّرة أولاً.":"Type the thumbnail question first.")+'</span>'); return false; }
+  setStep("thumb","running");
+  setStatus("thumbStatus", lang==="ar"?"⏳ جارٍ توليد صورة المصغّرة…":"⏳ Generating the thumbnail base image…");
+  const topic = state.selectedIdea ? state.selectedIdea.title : state.topic;
+  const basePrompt = CHARACTER_LOCK + ", " + state.outfit + ", dramatic scene about: " + topic + ", curious expression, big question mood, cinematic lighting, hand-drawn storybook style, dark outlines, 16:9, no text, no words, no letters";
+  const url = imageURLFor(basePrompt, 4242);
+  try{
+    const img = await loadImageWithTimeout(url, 120000);
+    state.thumbBaseUrl = url;
+    const canvas = $("thumbCanvas");
+    canvas.style.display = "block";
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, 1280, 720);
+    // dark gradient at bottom for readability
+    const grad = ctx.createLinearGradient(0, 420, 0, 720);
+    grad.addColorStop(0, "rgba(0,0,0,0)"); grad.addColorStop(1, "rgba(0,0,0,0.55)");
+    ctx.fillStyle = grad; ctx.fillRect(0, 420, 1280, 300);
+    // question text, bold white with thick black outline, bottom-center, wrapped
+    const words = q.split(/\s+/);
+    let fontSize = 92;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    function wrap(fs){
+      ctx.font = "bold "+fs+"px Arial, sans-serif";
+      const lines = []; let cur = "";
+      words.forEach(w=>{ const test = cur ? cur+" "+w : w; if(ctx.measureText(test).width > 1120 && cur){ lines.push(cur); cur = w; } else cur = test; });
+      if(cur) lines.push(cur);
+      return lines;
+    }
+    let lines = wrap(fontSize);
+    while(lines.length > 2 && fontSize > 44){ fontSize -= 8; lines = wrap(fontSize); }
+    const lineH = fontSize * 1.15;
+    const startY = 720 - 70 - (lines.length-1)*lineH/2;
+    ctx.lineJoin = "round"; ctx.miterLimit = 2;
+    lines.forEach((ln, i)=>{
+      const y = startY + i*lineH;
+      ctx.strokeStyle = "#000"; ctx.lineWidth = fontSize*0.16;
+      ctx.strokeText(ln, 640, y);
+      ctx.fillStyle = "#fff";
+      ctx.fillText(ln, 640, y);
+    });
+    $("btnDownloadThumb").disabled = false;
+    setStep("thumb","done");
+    setStatus("thumbStatus", "✅ "+(lang==="ar"?"المصغّرة جاهزة — حمّلها من الأسفل.":"Thumbnail ready — download it below."));
+    log("Thumbnail generated", "t-ok");
+    autosave();
+    return true;
+  }catch(e){
+    setStep("thumb","failed");
+    setStatus("thumbStatus", '<div class="errbox">❌ '+(lang==="ar"?"فشل توليد المصغّرة: ":"Thumbnail failed: ")+esc(e.message)+'</div>');
+    log("Thumbnail failed: "+e.message, "t-err");
+    return false;
+  }
+}
+
+/* ---------- Run everything ---------- */
+async function runAll(){
+  if(state.running) return;
+  if(!state.ideaConfirmed){
+    setStatus("ideasStatus", '<span style="color:var(--red)">'+(lang==="ar"?"اختار فكرة أولاً من الخطوة 2.":"Pick an idea first (step 2).")+'</span>');
+    document.getElementById("sec-ideas").scrollIntoView({behavior:"smooth"});
+    return;
+  }
+  state.running = true; state.stopRequested = false;
+  $("btnRunAll").disabled = true; $("btnStop").disabled = false;
+  setProgress(0, 11, lang==="ar"?"بدأ التشغيل الكامل…":"Full run started…");
+  try{
+    // Research
+    if(!state.sources.length && !state.researchSkipped){
+      await runResearchStep();
+      if(state.stopRequested) throw new Error("stopped");
+    }
+    setProgress(1, 11, lang==="ar"?"البحث ✓":"Research ✓");
+    // Script
+    if(!state.script){ if(!await runScriptStep()) throw new Error("script-failed"); }
+    if(!state.scriptApproved){
+      setStep("script","waiting-approval");
+      setProgress(2, 11, lang==="ar"?"✋ بانتظار اعتماد السكريبت — دوس «اعتمد السكريبت» فوق.":"✋ Waiting for script approval — press “Approve the script” above.");
+      await waitForApproval();
+      if(state.stopRequested) throw new Error("stopped");
+    }
+    setProgress(3, 11, lang==="ar"?"السكريبت ✓":"Script ✓");
+    // Scenes
+    if(!state.scenes.length){ if(!await runScenesStep()) throw new Error("scenes-failed"); }
+    setProgress(5, 11, lang==="ar"?"المشاهد ✓":"Scenes ✓");
+    if(state.stopRequested) throw new Error("stopped");
+    // Images
+    await runImagesStep();
+    setProgress(7, 11, lang==="ar"?"الصور ✓":"Images ✓");
+    if(state.stopRequested) throw new Error("stopped");
+    // Files (generated on demand — mark done, buttons enabled)
+    setStep("files","done"); setStep("voice","done");
+    setStatus("filesStatus", "✅ "+(lang==="ar"?"ملفات المونتاج جاهزة للتنزيل من الأسفل.":"Montage files ready to download below."));
+    setProgress(8, 11, lang==="ar"?"الملفات ✓":"Files ✓");
+    // Thumbnail
+    await genThumbnail();
+    setProgress(9, 11, lang==="ar"?"المصغّرة ✓":"Thumbnail ✓");
+    if(state.stopRequested) throw new Error("stopped");
+    // Publishing package
+    renderPublish();
+    setStep("publish","done");
+    setProgress(11, 11, lang==="ar"?"🎉 كل شيء جاهز! راجع باكدج النشر وارفع من YouTube Studio.":"🎉 Everything is ready! Review the publishing package and upload from YouTube Studio.");
+    log("Run-all complete", "t-ok");
+  }catch(e){
+    if(e.message==="stopped"){ setProgress(0,0, lang==="ar"?"⏹ تم الإيقاف — يمكنك الاستئناف من أي خطوة.":"⏹ Stopped — you can resume from any step."); }
+    else if(e.message!=="script-failed" && e.message!=="scenes-failed"){ log("Run-all error: "+e.message, "t-err"); }
+  }finally{
+    state.running = false;
+    $("btnRunAll").disabled = false; $("btnStop").disabled = true;
+    autosave();
+  }
+}
+
+/* ---------- Settings ---------- */
+function fillSettings(){
+  $("setBase").value = settings.base || "";
+  $("setModel").value = settings.model || "";
+  $("setKey").value = settings.key || "";
+}
+async function testConnection(){
+  setStatus("connStatus", lang==="ar"?"⏳ جارٍ اختبار الاتصال…":"⏳ Testing connection…");
+  const t0 = Date.now();
+  try{
+    const reply = await callLLM([{role:"user", content:"Reply with exactly: OK"}], {maxTokens: 20, temperature: 0});
+    const ms = Date.now() - t0;
+    setStatus("connStatus", '<div class="okbox">✅ '+(lang==="ar"?"الاتصال يعمل — رد النموذج خلال ":"Connection works — model replied in ")+ms+" ms: “"+esc(String(reply).slice(0,120))+"”</div>");
+    log("Connection test OK in "+ms+"ms", "t-ok");
+  }catch(e){
+    setStatus("connStatus", '<div class="errbox">❌ '+(lang==="ar"?"فشل الاتصال: ":"Connection failed: ")+esc(e.message)+'</div>');
+    log("Connection test failed: "+e.message, "t-err");
+  }
+}
+
+/* ---------- Wiring + init ---------- */
+function wire(){
+  $("btnLang").addEventListener("click", ()=>{ lang = (lang==="ar"?"en":"ar"); applyLang(); });
+  $("btnGoSettings").addEventListener("click", ()=>document.getElementById("sec-settings").scrollIntoView({behavior:"smooth"}));
+  document.querySelectorAll(".quick-topic").forEach(b=>b.addEventListener("click", ()=>{
+    $("topicInput").value = b.dataset.topic; state.topic = b.dataset.topic;
+  }));
+  $("btnGenIdeas").addEventListener("click", genIdeas);
+  $("btnRegenIdeas").addEventListener("click", genIdeas);
+  $("btnConfirmIdea").addEventListener("click", ()=>{
+    if(!state.selectedIdea) return;
+    state.ideaConfirmed = true;
+    setStep("ideas","done");
+    renderIdeas();
+    setStatus("ideasStatus", "✅ "+(lang==="ar"?"تم اختيار الفكرة — كمّل للمدة (الخطوة 3).":"Idea confirmed — continue to duration (step 3)."));
+    document.getElementById("sec-duration").scrollIntoView({behavior:"smooth"});
+    autosave();
+  });
+  document.querySelectorAll(".dur-card").forEach(c=>c.addEventListener("click", ()=>{
+    state.durationMin = parseInt(c.dataset.min,10); renderDurInfo();
+  }));
+  $("btnConfirmDuration").addEventListener("click", ()=>{
+    state.outfit = $("outfitInput").value.trim() || state.outfit;
+    setStep("duration","done");
+    setStatus("topicStatus", "");
+    log("Duration: "+state.durationMin+" min, ~"+wordsFor(state.durationMin)+" words, ~"+scenesFor(state.durationMin)+" scenes", "t-ok");
+    document.getElementById("runbar").scrollIntoView({behavior:"smooth"});
+    autosave();
+  });
+  $("btnRunAll").addEventListener("click", runAll);
+  $("btnStop").addEventListener("click", ()=>{ state.stopRequested = true; log(lang==="ar"?"⏹ طُلب الإيقاف…":"⏹ Stop requested…","t-run"); });
+  $("btnRunResearch").addEventListener("click", runResearchStep);
+  $("btnSkipResearch").addEventListener("click", ()=>{
+    state.researchSkipped = true; setStep("research","done");
+    setStatus("researchStatus", "⏭ "+(lang==="ar"?"تم تخطي البحث — السكريبت سيستخدم معرفة عامة فقط، بدون الاستشهاد بدراسات محددة.":"Research skipped — the script will use general knowledge only, without citing specific studies."));
+    autosave();
+  });
+  $("btnAddSource").addEventListener("click", ()=>{
+    const title = $("srcTitle").value.trim(), url = $("srcUrl").value.trim(), snip = $("srcSnippet").value.trim();
+    if(!title || !url){ setStatus("researchStatus", '<span style="color:var(--red)">'+(lang==="ar"?"اكتب عنوان المصدر ورابطه.":"Type the source title and URL.")+'</span>'); return; }
+    state.sources.push({title:title, url:url, snippet:snip, selected:true});
+    $("srcTitle").value=""; $("srcUrl").value=""; $("srcSnippet").value="";
+    renderSources(); setStep("research","done");
+    setStatus("researchStatus", "✅ "+(lang==="ar"?"أُضيف المصدر.":"Source added."));
+    autosave();
+  });
+  $("btnRunScript").addEventListener("click", runScriptStep);
+  $("btnApproveScript").addEventListener("click", ()=>approveScript(true));
+  $("btnContinueNoApprove").addEventListener("click", ()=>approveScript(false));
+  $("btnRunScenes").addEventListener("click", runScenesStep);
+  $("btnDownloadScenesJson").addEventListener("click", ()=>{
+    download("scenes.json", JSON.stringify(state.scenes, null, 2), "application/json");
+  });
+  $("btnRunImages").addEventListener("click", runImagesStep);
+  $("btnRetryFailedImages").addEventListener("click", async ()=>{
+    const failed = state.scenes.map((s,i)=>i).filter(i=>state.scenes[i].imgStatus==="failed");
+    if(!failed.length){ setStatus("imagesStatus", lang==="ar"?"لا توجد صور فاشلة.":"No failed images."); return; }
+    for(const i of failed){ await generateImageForScene(i); await sleep(1000); }
+    const stillFailed = state.scenes.filter(s=>s.imgStatus==="failed").length;
+    if(!stillFailed) setStep("images","done");
+  });
+  $("btnExportVoice").addEventListener("click", exportVoicePerScene);
+  $("btnExportVoiceAll").addEventListener("click", exportVoiceAll);
+  $("btnDownloadAss").addEventListener("click", ()=>{ download("subtitles.ass", buildASS(), "text/plain;charset=utf-8"); setStep("files","done"); });
+  $("btnDownloadFfmpeg").addEventListener("click", ()=>{ download("ffmpeg-montage.sh", buildFfmpegScript(), "text/plain;charset=utf-8"); setStep("files","done"); });
+  $("btnDownloadWan").addEventListener("click", ()=>{ download("wan-prompts.txt", buildWanPrompts(), "text/plain;charset=utf-8"); setStep("files","done"); });
+  $("btnDownloadScriptTxt").addEventListener("click", ()=>{ if(state.script) download("script.txt", state.script.script_text||"", "text/plain;charset=utf-8"); });
+  $("btnGenThumb").addEventListener("click", genThumbnail);
+  $("btnDownloadThumb").addEventListener("click", ()=>{
+    const canvas = $("thumbCanvas");
+    canvas.toBlob(b=>{
+      if(!b){ alert(lang==="ar"?"تعذّر تصدير المصغّرة — جرّب تحميل صورة الأساس من الرابط.":"Could not export the thumbnail — try downloading the base image instead."); return; }
+      const url = URL.createObjectURL(b);
+      const a = document.createElement("a"); a.href = url; a.download = "thumbnail.png"; document.body.appendChild(a); a.click();
+      setTimeout(()=>{ document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+    }, "image/png");
+  });
+  document.querySelectorAll(".preset-btn").forEach(b=>b.addEventListener("click", ()=>{
+    const p = PRESETS[b.dataset.preset];
+    if(!p) return;
+    settings = {preset: b.dataset.preset, base: p.base, model: p.model, key: (b.dataset.preset==="pollinations" ? "" : settings.key)};
+    fillSettings();
+    setStatus("connStatus", (lang==="ar"?"تم تطبيق إعداد «":"Applied preset “")+b.textContent.trim()+"” — "+(lang==="ar"?"دوس «حفظ الإعدادات».":"press “Save settings”."));
+  }));
+  $("btnSaveSettings").addEventListener("click", ()=>{
+    settings = {preset: settings.preset, base: $("setBase").value.trim().replace(/\/+$/,""), model: $("setModel").value.trim(), key: $("setKey").value.trim()};
+    saveJSON(LS_SETTINGS, settings);
+    setStatus("connStatus", "✅ "+(lang==="ar"?"تم حفظ الإعدادات في متصفحك فقط.":"Settings saved in your browser only."));
+  });
+  $("btnTestConn").addEventListener("click", testConnection);
+  $("btnSaveProject").addEventListener("click", saveProject);
+  $("btnNewProject").addEventListener("click", ()=>{ if(confirm(lang==="ar"?"ابدأ مشروعاً جديداً؟ المشروع الحالي غير المحفوظ سيُفقد.":"Start a new project? The unsaved current project will be lost.")) newProject(); });
+}
+
+function init(){
+  fillSettings();
+  wire();
+  applyLang();
+  renderProjectList();
+  updateFileButtons();
+  // Restore in-progress project
+  const cur = loadJSON(LS_CURRENT, null);
+  if(cur && (cur.topic || (cur.ideas && cur.ideas.length))){
+    state.projectId = cur.id; state.projectName = cur.name||"";
+    loadProjectFromData(cur);
+  }
+  renderPublish();
+}
+function loadProjectFromData(p){
+  state.topic=p.topic||""; state.exclude=p.exclude||""; state.ideas=p.ideas||[]; state.selectedIdea=p.selectedIdea||null; state.ideaConfirmed=!!p.ideaConfirmed;
+  state.durationMin=p.durationMin||5; state.outfit=p.outfit||state.outfit; state.sources=p.sources||[]; state.researchSkipped=!!p.researchSkipped;
+  state.script=p.script||null; state.scriptApproved=!!p.scriptApproved; state.scenes=p.scenes||[]; state.thumbBaseUrl=p.thumbBaseUrl||null;
+  $("topicInput").value=state.topic; $("excludeInput").value=state.exclude; $("outfitInput").value=state.outfit;
+  if(state.topic) setStep("topic","done");
+  if(state.ideas.length){ setStep("ideas","done"); $("btnConfirmIdea").disabled = !state.selectedIdea; }
+  if(state.ideaConfirmed) setStep("duration","done");
+  if(state.sources.length || state.researchSkipped) setStep("research","done");
+  if(state.script){ setStep("script", state.scriptApproved?"done":"waiting-approval"); $("btnApproveScript").disabled=false; $("btnContinueNoApprove").disabled=false; }
+  if(state.scenes.length){ setStep("scenes","done"); $("btnDownloadScenesJson").disabled=false; }
+  if(state.scenes.some(s=>s.imgUrl)) setStep("images","done");
+  renderIdeas(); renderDurInfo(); renderSources(); renderScript(); renderScenesTable(); renderVoiceList();
+  updateFileButtons();
+}
+
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
