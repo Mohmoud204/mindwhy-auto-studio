@@ -484,14 +484,25 @@ footer{padding:18px 22px 30px; text-align:center; color:var(--muted2); font-size
     <!-- SETTINGS -->
     <section class="panel" id="sec-settings">
       <h2>⚙️ <span data-i18n="settingsTitle">إعدادات النموذج (LLM) — مجاني</span></h2>
-      <p class="desc" data-i18n="settingsDesc">المفتاح يُحفظ في متصفحك فقط (localStorage) ولا يُرسل لأي خادم خاص بنا — لأنه لا يوجد خادم أصلاً. بدون مفتاح، الافتراضي هو Pollinations المجاني بدون تسجيل.</p>
+      <p class="desc" data-i18n="settingsDesc">المفتاح يُحفظ في متصفحك فقط (localStorage) ولا يُرسل لأي خادم خاص بنا — لأنه لا يوجد خادم أصلاً. الأسرع: مفتاح Groq المجاني. وبدون أي مفتاح، يعمل Pollinations المجاني بدون تسجيل.</p>
       <div class="field">
         <label data-i18n="presetLabel">مزود مجاني — دوس لواحد:</label>
         <div class="btnrow" style="margin-top:0">
-          <button class="btn ghost small preset-btn" data-preset="pollinations">Pollinations — بدون مفتاح</button>
+          <button class="btn ghost small preset-btn" data-preset="groq">Groq — مجاني وسريع ⚡</button>
           <button class="btn ghost small preset-btn" data-preset="gemini">Google Gemini — مجاني</button>
           <button class="btn ghost small preset-btn" data-preset="openrouter">OpenRouter — نماذج :free</button>
+          <button class="btn ghost small preset-btn" data-preset="pollinations">Pollinations — بدون مفتاح</button>
+          <button class="btn ghost small preset-btn" data-preset="custom">مخصص</button>
         </div>
+      </div>
+      <div class="okbox" data-i18n="groqNote" style="margin-top:0;margin-bottom:12px">⚡ الأسرع وبلا انتظار 45 ثانية: مفتاح Groq المجاني (بلا بطاقة) — أنشئه من console.groq.com/keys والصقه هنا مرة واحدة. إنشاء المفتاح بتسجيل دخول Google ويستغرق دقيقتين. Pollinations يبقى احتياطياً بدون مفتاح.</div>
+      <div class="hint">🔑 <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a></div>
+      <div class="field" id="groqModelRow" style="display:none">
+        <label for="groqModel">Groq model</label>
+        <select id="groqModel" dir="ltr" style="text-align:left">
+          <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile — الأقوى (افتراضي)</option>
+          <option value="llama-3.1-8b-instant">llama-3.1-8b-instant — الأسرع</option>
+        </select>
       </div>
       <div class="okbox" data-i18n="freeOnlyNote" style="margin-top:0;margin-bottom:12px">🆓 نماذج مجانية فقط — لا يوجد أي موديل مدفوع في هذا التطبيق. عند انتهاء حصة نموذج مجاني، ينتقل التطبيق تلقائياً لنموذج مجاني آخر، وإن وصلت كلها لحدها يقول لك: انتظر بضع دقائق وحاول مجدداً — لا تدفع أبداً.</div>
       <div class="field-row">
@@ -499,7 +510,7 @@ footer{padding:18px 22px 30px; text-align:center; color:var(--muted2); font-size
         <div class="field"><label for="setModel">Model</label><input id="setModel" type="text" dir="ltr" style="text-align:left"></div>
       </div>
       <div class="field">
-        <label for="setKey">API Key <span style="color:var(--muted2)">(اختياري — Pollinations لا يحتاجه)</span></label>
+        <label for="setKey">API Key <span style="color:var(--muted2)" data-i18n="keyHint">(المفتاح يُحفظ لكل مزود على حدة — Pollinations لا يحتاج مفتاحاً)</span></label>
         <input id="setKey" type="password" dir="ltr" style="text-align:left" placeholder="—">
         <div class="hint" data-i18n="customNote">الحقول المخصصة لمزود مجاني متوافق مع OpenAI فقط — لا تدخل أي موديل مدفوع.</div>
       </div>
@@ -508,7 +519,7 @@ footer{padding:18px 22px 30px; text-align:center; color:var(--muted2); font-size
         <button class="btn ghost" id="btnTestConn" data-i18n="testConn">🔌 اختبار الاتصال</button>
       </div>
       <div class="status-line" id="connStatus"></div>
-      <div class="infobox" data-i18n="anonNote">💡 الطبقة المجانية المجهولة في Pollinations: طلب واحد في كل مرة لكل IP مع فاصل 45 ثانية بين الردود — التطبيق ينتظر تلقائياً بين الطلبات ويعرض عدّاد الانتظار. Gemini مجاني بمفتاح من AI Studio (بدون بطاقة): gemini-2.5-flash / gemini-2.0-flash. OpenRouter المجاني: 20 طلب/دقيقة و50 طلب/يوم على حساب جديد — الموديل الافتراضي openrouter/free.</div>
+      <div class="infobox" data-i18n="anonNote">💡 Pollinations المجاني بدون مفتاح هو الاحتياطي الأخير: رد واحد كل 45 ثانية لكل IP — التطبيق ينتظر تلقائياً ويعرض عدّاد الانتظار. Gemini مجاني بمفتاح من AI Studio (بدون بطاقة): gemini-2.5-flash / gemini-2.0-flash. OpenRouter المجاني: 20 طلب/دقيقة و50 طلب/يوم على حساب جديد — الموديل الافتراضي openrouter/free.</div>
     </section>
 
     <div class="logbox" id="logBox" style="display:none"></div>
@@ -526,7 +537,7 @@ footer{padding:18px 22px 30px; text-align:center; color:var(--muted2); font-size
    Pipeline: topic -> 10 ideas -> pick -> duration -> research ->
    script (+approval) -> scenes -> images -> voice export ->
    subtitles/ffmpeg -> thumbnail -> publishing package.
-   LLM default: Pollinations keyless (OpenAI-compatible).
+   LLM: Groq free key first when saved, else keyless Pollinations fallback (OpenAI-compatible).
    ================================================================ */
 
 /* ---------- Engine prompts (from the prompt pack, parameterized) ---------- */
@@ -668,10 +679,12 @@ ar:{
   ck5:"ثبّت التعليق في كل شورت: رابط الفيديو الكامل + رابط الفيديو المرتبط.",
   ck6:"اختار وقت النشر من أوقات الاختبار: 12pm / 6pm / 9pm ET — الفائز بأعلى مشاهدات/ساعة في أول 24 ساعة يتثبّت شهر.",
   settingsTitle:"إعدادات النموذج (LLM) — مجاني",
-  settingsDesc:"المفتاح يُحفظ في متصفحك فقط (localStorage) ولا يُرسل لأي خادم خاص بنا — لأنه لا يوجد خادم أصلاً. بدون مفتاح، الافتراضي هو Pollinations المجاني بدون تسجيل.",
+  settingsDesc:"المفتاح يُحفظ في متصفحك فقط (localStorage) ولا يُرسل لأي خادم خاص بنا — لأنه لا يوجد خادم أصلاً. الأسرع: مفتاح Groq المجاني. وبدون أي مفتاح، يعمل Pollinations المجاني بدون تسجيل.",
   presetLabel:"مزود مجاني — دوس لواحد:",
+  groqNote:"⚡ الأسرع وبلا انتظار 45 ثانية: مفتاح Groq المجاني (بلا بطاقة) — أنشئه من console.groq.com/keys والصقه هنا مرة واحدة. إنشاء المفتاح بتسجيل دخول Google ويستغرق دقيقتين. Pollinations يبقى احتياطياً بدون مفتاح.",
+  keyHint:"(المفتاح يُحفظ لكل مزود على حدة — Pollinations لا يحتاج مفتاحاً)",
   saveSettings:"💾 حفظ الإعدادات", testConn:"🔌 اختبار الاتصال",
-  anonNote:"💡 الطبقة المجانية المجهولة في Pollinations: طلب واحد في كل مرة لكل IP مع فاصل 45 ثانية بين الردود — التطبيق ينتظر تلقائياً بين الطلبات ويعرض عدّاد الانتظار. Gemini مجاني بمفتاح من AI Studio (بدون بطاقة): gemini-2.5-flash / gemini-2.0-flash. OpenRouter المجاني: 20 طلب/دقيقة و50 طلب/يوم على حساب جديد — الموديل الافتراضي openrouter/free.",
+  anonNote:"💡 Pollinations المجاني بدون مفتاح هو الاحتياطي الأخير: رد واحد كل 45 ثانية لكل IP — التطبيق ينتظر تلقائياً ويعرض عدّاد الانتظار. Gemini مجاني بمفتاح من AI Studio (بدون بطاقة): gemini-2.5-flash / gemini-2.0-flash. OpenRouter المجاني: 20 طلب/دقيقة و50 طلب/يوم على حساب جديد — الموديل الافتراضي openrouter/free.",
   freeOnlyNote:"🆓 نماذج مجانية فقط — لا يوجد أي موديل مدفوع في هذا التطبيق. عند انتهاء حصة نموذج مجاني، ينتقل التطبيق تلقائياً لنموذج مجاني آخر، وإن وصلت كلها لحدها يقول لك: انتظر بضع دقائق وحاول مجدداً — لا تدفع أبداً.",
   customNote:"الحقول المخصصة لمزود مجاني متوافق مع OpenAI فقط — لا تدخل أي موديل مدفوع.",
   footNote:"تطبيق ثابت بلا خادم. مفاتيحك في متصفحك فقط. لا يوجد رفع فيديو أو صوت داخل التطبيق — الملفات الجاهزة هي الجسر للاستوديو الحقيقي."
@@ -738,10 +751,12 @@ en:{
   ck5:"Pin the comment on each Short: full video link + related video link.",
   ck6:"Pick a publish time from the test slots: 12pm / 6pm / 9pm ET — the winner (most views/hour in the first 24h) is locked in for a month.",
   settingsTitle:"Model settings (LLM) — free",
-  settingsDesc:"Your key is stored in your browser only (localStorage) and sent nowhere except the provider you choose — there is no server of ours at all. Without a key, the default is free keyless Pollinations.",
+  settingsDesc:"Your key is stored in your browser only (localStorage) and sent nowhere except the provider you choose — there is no server of ours at all. Fastest: a free Groq key. Without any key, free keyless Pollinations works.",
   presetLabel:"Free provider — tap one:",
+  groqNote:"⚡ Fastest with no 45s wait: a free Groq key (no card) — create it at console.groq.com/keys and paste it here once. Google sign-in, about 2 minutes. Pollinations stays as the keyless fallback.",
+  keyHint:"(Key is saved separately per provider — Pollinations needs no key)",
   saveSettings:"💾 Save settings", testConn:"🔌 Test connection",
-  anonNote:"💡 Pollinations free anonymous tier: one request at a time per IP with a 45s gap between replies — the app waits automatically between requests and shows a countdown. Gemini is free with a key from AI Studio (no card): gemini-2.5-flash / gemini-2.0-flash. OpenRouter free: 20 req/min and 50 req/day on a new account — default model openrouter/free.",
+  anonNote:"💡 Keyless Pollinations is the last-resort fallback: one reply every 45s per IP — the app waits automatically and shows a countdown. Gemini is free with a key from AI Studio (no card): gemini-2.5-flash / gemini-2.0-flash. OpenRouter free: 20 req/min and 50 req/day on a new account — default model openrouter/free.",
   freeOnlyNote:"🆓 Free models only — there is no paid model in this app. When a free model hits its limit, the app switches automatically to another free model; if all of them are limited it tells you: wait a few minutes and try again — never pay.",
   customNote:"The custom fields are for a free OpenAI-compatible provider only — do not enter any paid model.",
   footNote:"Static app, no server. Your keys stay in your browser. No video or voice upload inside the app — the ready files are the bridge to the real studio."
@@ -768,13 +783,37 @@ const STEPS = [
 ];
 
 const PRESETS = {
+  groq:{base:"https://api.groq.com/openai/v1", model:"llama-3.3-70b-versatile", key:""},
   pollinations:{base:"https://text.pollinations.ai/openai", model:"openai-fast", key:""},
   gemini:{base:"https://generativelanguage.googleapis.com/v1beta/openai", model:"gemini-2.5-flash", key:""},
-  openrouter:{base:"https://openrouter.ai/api/v1", model:"openrouter/free", key:""}
+  openrouter:{base:"https://openrouter.ai/api/v1", model:"openrouter/free", key:""},
+  custom:{base:"", model:"", key:""}
 };
+const GROQ_MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
 
 let lang = localStorage.getItem(LS_LANG) || "ar";
 let settings = loadJSON(LS_SETTINGS, null) || {preset:"pollinations", base:PRESETS.pollinations.base, model:PRESETS.pollinations.model, key:""};
+/* Per-provider keys: settings.keys = {groq, gemini, openrouter} in localStorage.
+   The key input edits the CURRENT preset's stored key; switching presets keeps
+   each provider's key saved. Migration: an old single settings.key is moved
+   into keys[preset]. Pollinations needs no key; Custom keeps its key in
+   settings.key only. */
+function normalizeSettings(){
+  if(!settings.keys) settings.keys = {};
+  ["groq","gemini","openrouter"].forEach(p=>{ if(typeof settings.keys[p] !== "string") settings.keys[p] = ""; });
+  if(settings.key && (settings.preset === "groq" || settings.preset === "gemini" || settings.preset === "openrouter")){
+    if(!settings.keys[settings.preset]) settings.keys[settings.preset] = settings.key;
+  }
+  if(settings.preset === "groq" || settings.preset === "gemini" || settings.preset === "openrouter"){
+    settings.key = settings.keys[settings.preset] || "";
+  }
+  if(settings.preset === "pollinations") settings.key = "";
+  if((!settings.base || !settings.model) && settings.preset !== "custom"){
+    const p = PRESETS[settings.preset] || PRESETS.pollinations;
+    settings.base = p.base; settings.model = p.model;
+  }
+}
+normalizeSettings();
 
 let state = {
   topic:"", exclude:"", ideas:[], selectedIdea:null, ideaConfirmed:false,
@@ -842,14 +881,35 @@ async function fetchWithTimeout(url, options, timeoutMs){
    If a free model hits its rate/quota limit, the app falls back to another
    FREE model automatically; if every free model is limited, it tells the
    user plainly to wait. It never suggests paying or upgrading. */
-const FREE_FALLBACKS = {
-  pollinations: [],
-  gemini: [{base:"https://text.pollinations.ai/openai", model:"openai-fast", key:"", label:"Pollinations"}],
-  openrouter: [{base:"https://text.pollinations.ai/openai", model:"openai-fast", key:"", label:"Pollinations"}],
-  custom: [{base:"https://text.pollinations.ai/openai", model:"openai-fast", key:"", label:"Pollinations"}]
-};
+const KEYED_PRESETS = ["groq", "gemini", "openrouter"];
+/* Fallback chain (free only): [chosen preset] + [Groq if a key is saved] +
+   [Gemini if a key is saved] + [OpenRouter if a key is saved] +
+   [Pollinations keyless, last resort]. Identical base+model pairs are deduped.
+   A keyed provider with no saved key is skipped (with a log line) so a
+   missing key never blocks the run — the chain falls through. */
+function buildAttempts(){
+  const seen = new Set();
+  const list = [];
+  function add(base, model, key, label){
+    const k = String(base || "").replace(/\/+$/, "") + "|" + String(model || "");
+    if(seen.has(k)) return;
+    seen.add(k);
+    list.push({base: String(base || "").replace(/\/+$/, ""), model: model, key: key || "", label: label});
+  }
+  if(KEYED_PRESETS.indexOf(settings.preset) !== -1 && !settings.key){
+    log((lang==="ar"?"ℹ️ لا يوجد مفتاح محفوظ لـ «":"ℹ️ No key saved for “")+providerLabel()+(lang==="ar"?"» — سيُتخطى ويُستخدم مزود مجاني آخر.":"” — skipping it and using another free provider."), "t-run");
+  } else {
+    add(settings.base, settings.model, settings.key, providerLabel());
+  }
+  const keys = settings.keys || {};
+  if(settings.preset !== "groq" && keys.groq) add(PRESETS.groq.base, PRESETS.groq.model, keys.groq, "Groq");
+  if(settings.preset !== "gemini" && keys.gemini) add(PRESETS.gemini.base, PRESETS.gemini.model, keys.gemini, "Gemini");
+  if(settings.preset !== "openrouter" && keys.openrouter) add(PRESETS.openrouter.base, PRESETS.openrouter.model, keys.openrouter, "OpenRouter");
+  if(settings.preset !== "pollinations") add(PRESETS.pollinations.base, PRESETS.pollinations.model, "", "Pollinations");
+  return list;
+}
 function providerLabel(){
-  return {pollinations:"Pollinations", gemini:"Gemini", openrouter:"OpenRouter", custom:"Custom"}[settings.preset] || "Custom";
+  return {pollinations:"Pollinations", groq:"Groq", gemini:"Gemini", openrouter:"OpenRouter", custom:"Custom"}[settings.preset] || "Custom";
 }
 function rateLimitError(){
   const e = new Error(lang==="ar"
@@ -914,8 +974,7 @@ async function waitSeconds(sec, prefix){
    provider itself asked for ("Retry after Ns") and retries the SAME free
    provider automatically (up to 2 auto-retries) before falling back. */
 async function callLLM(messages, opts){
-  const attempts = [{base: settings.base, model: settings.model, key: settings.key, label: providerLabel()}]
-    .concat(FREE_FALLBACKS[settings.preset] || FREE_FALLBACKS.custom);
+  const attempts = buildAttempts();
   let lastErr = null;
   for(let i=0;i<attempts.length;i++){
     const att = attempts[i];
@@ -1737,6 +1796,12 @@ function fillSettings(){
   $("setBase").value = settings.base || "";
   $("setModel").value = settings.model || "";
   $("setKey").value = settings.key || "";
+  const isPoll = settings.preset === "pollinations";
+  $("setKey").disabled = isPoll;
+  $("setKey").placeholder = isPoll ? (lang==="ar" ? "لا يحتاج مفتاح" : "No key needed") : "—";
+  const gmRow = $("groqModelRow"); if(gmRow) gmRow.style.display = settings.preset === "groq" ? "" : "none";
+  const gm = $("groqModel");
+  if(gm) gm.value = (settings.model === "llama-3.1-8b-instant") ? "llama-3.1-8b-instant" : "llama-3.3-70b-versatile";
 }
 async function testConnection(){
   setStatus("connStatus", lang==="ar"?"⏳ جارٍ اختبار الاتصال…":"⏳ Testing connection…");
@@ -1835,12 +1900,20 @@ function wire(){
   document.querySelectorAll(".preset-btn").forEach(b=>b.addEventListener("click", ()=>{
     const p = PRESETS[b.dataset.preset];
     if(!p) return;
-    settings = {preset: b.dataset.preset, base: p.base, model: p.model, key: (b.dataset.preset==="pollinations" ? "" : settings.key)};
+    const keys = settings.keys || {};
+    const isCustom = b.dataset.preset === "custom";
+    const k = b.dataset.preset === "pollinations" ? "" : (isCustom ? settings.key : (keys[b.dataset.preset] || ""));
+    settings = {preset: b.dataset.preset, base: isCustom ? settings.base : p.base, model: isCustom ? settings.model : p.model, key: k, keys: keys};
     fillSettings();
-    setStatus("connStatus", (lang==="ar"?"تم تطبيق إعداد «":"Applied preset “")+b.textContent.trim()+"” — "+(lang==="ar"?"دوس «حفظ الإعدادات».":"press “Save settings”."));
+    setStatus("connStatus", (lang==="ar"?"تم تطبيق إعداد «":"Applied preset “")+b.textContent.trim()+"” — "+(lang==="ar"?"دوس «حفظ الإعدادات».\n":"press “Save settings”."));
   }));
+  const gmSel = $("groqModel");
+  if(gmSel) gmSel.addEventListener("change", ()=>{ settings.model = gmSel.value; $("setModel").value = gmSel.value; });
   $("btnSaveSettings").addEventListener("click", ()=>{
-    settings = {preset: settings.preset, base: $("setBase").value.trim().replace(/\/+$/,""), model: $("setModel").value.trim(), key: $("setKey").value.trim()};
+    const keys = settings.keys || {};
+    const k = $("setKey").value.trim();
+    if(settings.preset === "groq" || settings.preset === "gemini" || settings.preset === "openrouter") keys[settings.preset] = k;
+    settings = {preset: settings.preset, base: $("setBase").value.trim().replace(/\/+$/,""), model: $("setModel").value.trim(), key: k, keys: keys};
     saveJSON(LS_SETTINGS, settings);
     setStatus("connStatus", "✅ "+(lang==="ar"?"تم حفظ الإعدادات في متصفحك فقط.":"Settings saved in your browser only."));
   });

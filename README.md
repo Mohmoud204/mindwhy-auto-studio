@@ -28,14 +28,27 @@ The app generates per-scene image-to-video prompts for **both** models: `wan-pro
 
 ## LLM engine (free, no key required)
 
-- **Default: Pollinations keyless text** — `POST https://text.pollinations.ai/openai`, model `openai-fast`, OpenAI-compatible. Verified working from this VM (1.3s) and from a browser (1997 ms). Anonymous tier: one request at a time per IP with gaps — the app queues LLM calls sequentially and enforces the anonymous tier's 45s gap between replies (with a visible countdown and automatic retry on HTTP 402 FREE_LIMIT) and shows "waiting" honestly.
-- **Presets in Settings:** Pollinations keyless (default), **Gemini free key** (`https://generativelanguage.googleapis.com/v1beta/openai`, `gemini-2.5-flash` / `gemini-2.0-flash`), **OpenRouter free** (`openrouter/free`), plus custom base URL + model + key (free OpenAI-compatible providers only). Keys live in `localStorage` only and are sent nowhere except the chosen provider.
+- **Recommended: Groq free key** — fastest, no 45s waits (see "Text providers" below). **Default without any key: Pollinations keyless text** — `POST https://text.pollinations.ai/openai`, model `openai-fast`, OpenAI-compatible. Verified working from this VM (1.3s) and from a browser (1997 ms). Anonymous tier: one request at a time per IP with gaps — the app queues LLM calls sequentially and enforces the anonymous tier's 45s gap between replies (with a visible countdown and automatic retry on HTTP 402 FREE_LIMIT) and shows "waiting" honestly.
+- **Presets in Settings:** **Groq free key** (default `llama-3.3-70b-versatile`, alt `llama-3.1-8b-instant`), Pollinations keyless (default when no key is saved), **Gemini free key** (`https://generativelanguage.googleapis.com/v1beta/openai`, `gemini-2.5-flash` / `gemini-2.0-flash`), **OpenRouter free** (`openrouter/free`), plus custom base URL + model + key (free OpenAI-compatible providers only). Keys are saved **separately per provider** in `localStorage` and are sent nowhere except the chosen provider.
 - Long outputs: `max_tokens` 6000. If a JSON reply fails to parse, the app retries once with "reply with JSON only", then shows the raw text and the parse error honestly — never silently faking a result.
 - All fetches have timeouts (AbortController: 90s text, 120s images) and show the exact error in Arabic.
 
+
+## Text providers (free)
+
+Priority for text generation — the app tries them in this order and falls back automatically:
+
+1. **Your chosen provider** (whatever preset you picked in Settings).
+2. **Groq (free key)** — `llama-3.3-70b-versatile` (default) or `llama-3.1-8b-instant`. Fast, generous free tier, OpenAI-compatible. Get a free key in ~2 minutes: sign in with Google at **https://console.groq.com/keys** (no card) and paste the key once in Settings. Once saved, Groq is tried first whenever another provider hits its limit.
+3. **Gemini (free key)** — `gemini-2.5-flash` / `gemini-2.0-flash` from AI Studio (no card).
+4. **OpenRouter (free key)** — `:free` models, e.g. `openrouter/free`.
+5. **Pollinations keyless (last resort)** — no key needed, but the anonymous tier allows only 1 reply every 45 seconds per IP; the app waits automatically (visible countdown) and retries on HTTP 402 FREE_LIMIT.
+
+Keys are saved **separately per provider** in the browser (localStorage) and stay saved when you switch providers. A provider with no saved key is skipped in the chain, so a missing key never blocks a run. No paid model, paid tier, or paid provider anywhere.
+
 ## Free models only — no paid models, ever
 
-The app offers **only free providers**: Pollinations keyless (default, no key), Gemini free key, and OpenRouter `:free` models. There is no paid model, paid tier, or paid provider ID anywhere in the UI, the settings, or this README.
+The app offers **only free providers**: **Groq free key** (recommended), Pollinations keyless, Gemini free key, and OpenRouter `:free` models. There is no paid model, paid tier, or paid provider ID anywhere in the UI, the settings, or this README.
 
 If a free model hits its rate or quota limit (HTTP 429 or a rate-limit message), the app **automatically falls back to another free model** (Pollinations keyless is the last-resort fallback). If every free model is limited at the same time, the app tells the user plainly to **wait a few minutes and try again** — it never suggests paying or upgrading.
 
